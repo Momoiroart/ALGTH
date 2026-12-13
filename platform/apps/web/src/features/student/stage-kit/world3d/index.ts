@@ -165,6 +165,9 @@ export function createWorld(options: WorldOptions) {
   }
 
   const offset = new THREE.Vector3();
+  // The torch clip reaches towards the crab with the left hand. Tilt the
+  // shaft out from that wrist, keeping the flame and its light together.
+  let torchHand: THREE.Object3D | undefined;
   function update(actor: KitActor, elapsed: number) {
     lens.tickCamera();
     if (initial) {
@@ -199,8 +202,10 @@ export function createWorld(options: WorldOptions) {
       // change the clip time, even in the static forward-facing torch pose.
       if (fire.visible) {
         fire.quaternion.copy(actor.root.quaternion);
-        fire.rotateX(.38);
-        actor.rightHand.getWorldPosition(fire.position);
+        torchHand ??= actor.body.getObjectByName('LeftHand') ?? actor.rightHand;
+        fire.rotateX(.98);
+        fire.rotateZ(-.38);
+        torchHand.getWorldPosition(fire.position);
         fire.position.sub(offset.set(0, .25, 0).applyQuaternion(fire.quaternion));
         warmth.position.copy(fire.position).add(offset.set(0, .69, 0).applyQuaternion(fire.quaternion));
       }

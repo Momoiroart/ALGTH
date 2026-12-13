@@ -6,7 +6,7 @@
 // new ideas, a console reminder, and a rescue from the 2nd wrong try that never gives the answer.
 // CP-B: six phases (Predict, Learn, Practise, Fix, Write, Challenge); a code step (fix the bug / write the program) is the
 // lazily loaded CodeTask, so CodeMirror and Pyodide stay out of this chunk.
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, Component, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, Component, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cue, type LearningEvidence } from '@algorithmics/course-sdk';
 import { POSN_CONTENT_VERSION, hkicoPaperSlugs } from './catalog.ts';
@@ -295,7 +295,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [hints, setHints] = useState(props.initialHints ?? 0); const [revealed, setRevealed] = useState(!!props.initialAnswerRevealed);
   const [saving, setSaving] = useState(false); const [saveError, setSaveError] = useState(false);
   const [cheer, setCheer] = useState(0);
-  // Presentation only. A new server round gets its own gate. Resumes skip it.
+  // Local to this player visit. Reopening a paper or starting a new round needs a fresh click.
   const [enteredRound, setEnteredRound] = useState<number>();
   // A scored test: the server's round (its score once marked) and this round's locked choices (lockedRef: after an await).
   const [testState, setTestState] = useState<TestState | undefined>(marking?.state);
@@ -355,6 +355,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const prose = useMemo(() => ({ locale, words: null, learner, exam: fullTest }), [locale, learner, fullTest]);
   const id = `py-${lesson.id}`;
   const verdictRef = useRef<HTMLDivElement>(null); const headingRef = useRef<HTMLHeadingElement>(null); const moved = useRef(false);
+  // The lazy paper may mount after the gate is gone, without a change of question.
+  const examHeading = useCallback((node: HTMLHeadingElement | null) => {
+    headingRef.current = node;
+    node?.focus({ preventScroll: true });
+  }, []);
   // A verdict restored on opening is not news: focus stays put.
   useEffect(() => { if (verdict && verdict !== first.view.verdict) verdictRef.current?.focus({ preventScroll: true }); }, [verdict, first]);
   // A new step on screen (Next, Back, the bar, Back to where I was, Practise again) takes focus to its heading, so the
@@ -1623,10 +1628,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const savedPaper = practiceOnly && testState?.answers.length === lesson.steps.length;
   if (props.examRoom?.journey && scored && testState && !closed) {
     const hall = { config: props.examRoom, journey: props.examRoom.journey, language: lesson.language,
-      locale, paused: practiceOnly, questions: lesson.steps.length, headingRef };
-    if (!done && !roundDone && view === 0 && !locked.size && !picked.size && enteredRound !== testState.round) {
+      locale, paused: practiceOnly, questions: lesson.steps.length, headingRef: examHeading };
+    if (enteredRound !== testState.round) {
+      const destination = roundDone ? 'result' : done ? 'summary'
+        : view > 0 || locked.size || picked.size || lesson.steps.some(each => saved.answers[each.id]?.answer) ? 'resume' : 'start';
       return <Suspense fallback={<p role="status">{t.loadingTask}</p>}>
-        <TrialHall {...hall} enter={() => setEnteredRound(testState.round)}/>
+        <TrialHall {...hall} destination={destination} enter={() => setEnteredRound(testState.round)}/>
       </Suspense>;
     }
     if (done) {
@@ -1647,7 +1654,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     return <ProseContext.Provider value={prose}>
       <Suspense fallback={<p role="status">{t.loadingTask}</p>}>
         <ExamRoom config={props.examRoom} language={lesson.language} locale={locale}
-          headingRef={headingRef} step={step} options={step.ask.options} index={view}
+          headingRef={props.examRoom.journey ? examHeading : headingRef} step={step} options={step.ask.options} index={view}
           total={lesson.steps.length} picked={picked} onPick={pickAnswer}
           locked={lockedNow} frozen={frozen} unmarked={unmarked.has(view + 1)}
           busy={busy} problem={problem} closed={closed} paused={practiceOnly}

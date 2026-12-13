@@ -15,6 +15,7 @@ import { intros as introMemoryStore } from '../../intro/introMemory';
 import type { Evidence, PlayerModule, PlayerProps } from '../../players';
 import { marsCopy, missLine } from './copy';
 import type { MarsFallback } from './marsScene';
+import { useMarsCamera } from './MarsCamera';
 import { MarsBoard } from './MarsBoard';
 import roverStill from './art/rover-hero.webp';
 import cadetArt from './art/cadet.svg';
@@ -60,7 +61,8 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const [blocks, setBlocks] = useState(0);
   const [lap, setLap] = useState<{ lap: number; of: number } | null>(null);
   const [signal, setSignal] = useState(0);
-  const [fallback, setFallback] = useState<MarsFallback | null>(() => isCalm() ? 'calm' : null);
+  const { cameraView, button: cameraButton } = useMarsCamera(locale);
+  const [fallback, setFallback] = useState<MarsFallback | null>(() => isCalm() && typeof WebGL2RenderingContext === 'undefined' ? 'calm' : null);
   const [hintOpen, setHintOpen] = useState(false);
   const workspace = useRef<RoverWorkspaceHandle>(null);
   const stageApi = useRef<{ play(run: RoverRun): Promise<void>; reset(): void; signal?(): void } | null>(null);
@@ -71,7 +73,11 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const narrow = useNarrowPalette();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const paletteToggle = useRef<HTMLButtonElement>(null);
-  const setPalette = (open: boolean) => { workspace.current?.setPalette(open); if (!open) paletteToggle.current?.focus(); };
+  const setPalette = (open: boolean) => {
+    workspace.current?.setPalette(open);
+    if (open) paletteToggle.current?.closest('.mars-code')?.scrollIntoView?.({ block: 'nearest' });
+    else paletteToggle.current?.focus();
+  };
   const paletteId = `mars-blocks-${mission.id}`;
   // Capture phase: runs before Blockly's own flyout Escape (which would move focus into the workspace), from the toggle,
   // the X or anywhere in the drawer.
@@ -149,6 +155,11 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
 
   return <div className="mars-player" data-lesson={slug} data-mission={mission.id} data-playing={playing || undefined}>
     <div className="mars-progress">
+      {mission.map.beacons?.length ? <div className="mars-signal-row">
+        <button type="button" className="mars-signal" data-sent={signal || undefined} disabled={playing} onClick={() => { setSignal(n => n + 1); stageApi.current?.signal?.(); }}>
+          <Radio size={20} aria-hidden="true"/><span>{t.signal}</span>
+        </button>
+      </div> : null}
       {mission.route && <div className="mars-plan" data-plan="" role="note">
         <p className="mars-plan-title">{t.planTitle}</p>
         <p className="mars-plan-steps">{t.planSteps(mission.route.length, planTurns(mission.route))}</p>
@@ -179,12 +190,13 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
           {paletteOpen && <button type="button" className="mars-palette-close" aria-label={t.closeBlocks} onClick={() => setPalette(false)}><X size={20} aria-hidden="true"/></button>}
         </div>
       </section>
-      <section className="mars-stage" data-fallback={fallback ?? undefined} aria-label={t.stage} data-note={line || hintOpen ? true : undefined}>
+      <section className="mars-stage" data-camera-view={cameraView} data-fallback={fallback ?? undefined} aria-label={t.stage} data-note={line || hintOpen ? true : undefined}>
         {fallback === null
-          ? <Suspense fallback={<MarsBoard mission={mission} run={run} locale={locale}/>}>
-              <MarsStage3D mission={mission} run={run} locale={locale} lap={lap} route={mission.route} api={stageApi} onLap={setLap} onLost={setFallback}/>
+          ? <Suspense fallback={<MarsBoard cameraView={cameraView} mission={mission} run={run} locale={locale}/>}>
+              <MarsStage3D cameraView={cameraView} mission={mission} run={run} locale={locale} lap={lap} route={mission.route} api={stageApi} onLap={setLap} onLost={setFallback}/>
             </Suspense>
-          : <MarsBoard mission={mission} run={run} locale={locale}/>}
+          : <MarsBoard cameraView={cameraView} mission={mission} run={run} locale={locale}/>}
+        {cameraButton}
         <div className="mars-mission">
           {/* An <img>, not a CSS background: Lite drops every background image app-wide (lantern.css html[data-lite]). */}
           <span className="mars-cadet" aria-hidden="true"><img src={cadetArt} alt=""/></span>
@@ -194,11 +206,6 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         {hintOpen && <p className="mars-hint" role="note">{mission.copy[locale].coach}</p>}
       </section>
     </div>
-    {mission.map.beacons?.length ? <div className="mars-signal-row">
-      <button type="button" className="mars-signal" data-sent={signal || undefined} disabled={playing} onClick={() => { setSignal(n => n + 1); stageApi.current?.signal?.(); }}>
-        <Radio size={20} aria-hidden="true"/><span>{t.signal}</span>
-      </button>
-    </div> : null}
     <footer className="mars-dock">
       {passedHere && index < missions.length - 1 && !playing && <button type="button" className="mars-btn mars-next" onClick={nextMission}>{t.next}</button>}
       {saving === 'done' && <p className="mars-saved" role="status">{t.lessonDone}</p>}

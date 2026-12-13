@@ -37,6 +37,51 @@ export type LostReason = 'context' | 'probe' | 'slow';
  */
 const busyLoops = new Set<object>();
 
+// A still renderer cannot measure draw rate. Sample display frames without drawing,
+// then allow one Full trial. Back off if real rendering immediately proves too heavy.
+const lastTrial = new WeakMap<StageQuality, number>();
+export function watchSlowRecovery(retry: () => void, quality: StageQuality = pageQuality) {
+  if (quality.tier === 'lite' && !quality.slowLite) return () => {};
+  let id = 0, last = 0, streak = 0, stopped = false;
+  const focused = () => !document.hidden && document.hasFocus();
+  const sample = (now: number) => {
+    id = 0;
+    if (stopped || !focused()) { last = streak = 0; return; }
+    const gap = now - last;
+    streak = last > 0 && gap > 0 && gap < 20 ? streak + 1 : 0;
+    last = now;
+    if (streak >= 60 && now - (lastTrial.get(quality) ?? -Infinity) >= 30000) {
+      stop();
+      // Never lift a device-probe Lite ceiling, only a slow-frame fallback.
+      if (quality.slowLite) {
+        quality.slowLite = false;
+        if (quality.tier === 'lite') quality.tier = 'low';
+      }
+      lastTrial.set(quality, now);
+      retry();
+      return;
+    }
+    id = requestAnimationFrame(sample);
+  };
+  function restart() {
+    if (id) cancelAnimationFrame(id);
+    last = streak = id = 0;
+    if (!stopped && focused()) id = requestAnimationFrame(sample);
+  }
+  function stop() {
+    stopped = true;
+    if (id) cancelAnimationFrame(id);
+    window.removeEventListener('focus', restart);
+    window.removeEventListener('blur', restart);
+    document.removeEventListener('visibilitychange', restart);
+  }
+  window.addEventListener('focus', restart);
+  window.addEventListener('blur', restart);
+  document.addEventListener('visibilitychange', restart);
+  restart();
+  return stop;
+}
+
 export interface RenderLoopOptions {
   canvas: HTMLCanvasElement;
   renderer: THREE.WebGLRenderer;
@@ -187,7 +232,13 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
       const continuous = busy || !!idleTick;
       if (continuous && !probe && !interrupted && tooSlow(performance.now())) {
         busyLoops.delete(self);
-        quality.limit('lite'); quality.slowLite = true; tier = 'lite'; canvas.dataset.tier = 'lite'; canvas.dataset.slow = 'true';
+        // Recoverable worlds must not turn a temporary stall into a page-wide
+        // Lite preference on the next route. Other views retain the old policy.
+        if (!options.focusedFramesOnly) {
+          quality.limit('lite');
+          quality.slowLite = true;
+        }
+        tier = 'lite'; canvas.dataset.tier = 'lite'; canvas.dataset.slow = 'true';
         options.onLost?.('slow');
         return;
       }

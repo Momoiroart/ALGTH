@@ -23,6 +23,7 @@ type Props = {
   calm: boolean;
   kind?: string;
   rank?: Rank;
+  suppliedCourseId?: string;
 };
 
 function rect([left, top, width, height]: Box): CSSProperties {
@@ -45,7 +46,7 @@ function useProjection(world: Expansion) {
   return { ref, ...project(world, Math.max(320,size[0]!), Math.max(568,size[1]!)) };
 }
 
-export function ExpandedAtlas({ world, stops, locale, classId, t, calm, kind, rank }: Props) {
+export function ExpandedAtlas({ world, stops, locale, classId, t, calm, kind, rank, suppliedCourseId }: Props) {
   const [params, setParams] = useSearchParams();
   const cardId = useId();
   const layout = useProjection(world);
@@ -71,7 +72,6 @@ export function ExpandedAtlas({ world, stops, locale, classId, t, calm, kind, ra
   if (!selected) return <p role="status">{t.noLessons}</p>;
   const { lesson, paper } = selected;
   const href = openStop(selected, classId);
-  const back = mapLink(classId, isExam ? '' : lesson.moduleId, lesson.courseId);
   const select = (slug: string, suppliedClass?: string) => {
     const query = new URLSearchParams(params);
     query.set('stop', slug);
@@ -92,6 +92,9 @@ export function ExpandedAtlas({ world, stops, locale, classId, t, calm, kind, ra
   const title = isExam ? text('เส้นทางสอบหลวง', 'Scholar’s Road') : 'Mars Academy';
   const mobileHall = isExam && rank && mode !== 'wide';
   const scratchClass = classId || (suppliedScratchSlugs.has(stopSlug) ? params.get('scratchClass') ?? '' : '');
+  const back = atLantern && suppliedCourseId
+    ? mapLink(scratchClass, '', suppliedCourseId) + '&stop=' + encodeURIComponent(stopSlug)
+    : mapLink(classId, isExam ? '' : lesson.moduleId, lesson.courseId);
   const cardStyle = rect(layout.card);
   const actionStyle = rect(relativeCTA(layout.card, layout.cta));
   const backBox: Box = mobileHall ? [8, layout.back[1], mode === 'compact' ? 48 : 74, 48] : layout.back;
@@ -156,7 +159,8 @@ export function ExpandedAtlas({ world, stops, locale, classId, t, calm, kind, ra
           : t.questModuleNumber(1) + ' · ' + text('บทที่ ', 'Lesson ') + (selected.index+1)}</p>}
       </div>
       {href ? <LearnerLink className="atlas-start" style={actionStyle}
-        to={href} data-cue="select" lessonKind={isExam ? undefined : kind}>
+        to={href} state={isExam && classId ? { atlasClass: classId } : undefined}
+        data-cue="select" lessonKind={isExam ? undefined : kind}>
         {action}<ArrowRight size={18} aria-hidden="true"/>
       </LearnerLink> : <p className="atlas-locked" role="status" style={actionStyle}>
         <Lock size={16} aria-hidden="true"/>{isExam ? text('ห้องสอบยังไม่พร้อม', 'Exam room unavailable') : t.notOpen}

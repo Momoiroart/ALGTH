@@ -1,9 +1,11 @@
 import { LearnerLink as Link } from './LearnerLink';
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { useParams, useSearchParams } from 'react-router';
+import { useLocation, useParams, useSearchParams } from 'react-router';
 import { ChevronLeft, Ellipsis } from 'lucide-react';
 import { LessonTopBar, Skeleton } from '@algorithmics/ui';
+import { paperFor } from '@algorithmics/posn/catalog';
+import { hkicoAtlasLink } from './atlas/HkicoAtlasRedirect';
 import { LessonLoading, lessonLoadingCopy } from '@algorithmics/posn/loading';
 import { LessonSoundToggle } from '../shell/DevicePreferences';
 import { TourHelp } from '../shell/PageTour';
@@ -37,11 +39,15 @@ export function LessonWaiting({ lessonId }: { lessonId: string }) {
   const auth = useAuth(); const t = useStudentCopy(); const [params] = useSearchParams();
   const topbar = useTopbarSlot();
   const words = lessonLoadingCopy[auth.locale];
-  const back = backLink(undefined, params.get('class') ?? '', lessonId, { course: params.get('course'), unit: params.get('unit') });
+  // Both the route and the lesson query pass through here. Test papers have no desert stage.
+  const paper = paperFor(lessonId);
+  const atlasClass = useLocation().state?.atlasClass;
+  const back = paper ? hkicoAtlasLink(params.get('class') ?? (typeof atlasClass === 'string' ? atlasClass : ''), paper.slug)
+    : backLink(undefined, params.get('class') ?? '', lessonId, { course: params.get('course'), unit: params.get('unit') });
   const header = <LessonTopBar label={t.lessonBar}
     start={<><Link className="kit-exit" to={back}><ChevronLeft size={22} strokeWidth={2.25} aria-hidden="true"/><span className="kit-exit-label">{t.exitLesson}</span></Link><div className="kit-lesson-title" data-loading=""><Skeleton shape="text" lines={1} label={words.loadingTitle}/></div></>}
     steps={<div className="lesson-steps"/>} end={<LessonMore language/>}/>;
-  return <div className="lesson-page" data-tour-course="trace" data-lesson-opening aria-busy="true">{topbar ? createPortal(header, topbar) : header}<LessonLoading locale={auth.locale} frame/></div>;
+  return <div className="lesson-page" data-tour-course="trace" data-lesson-opening aria-busy="true">{topbar ? createPortal(header, topbar) : header}<LessonLoading locale={auth.locale} frame={!paper}/></div>;
 }
 
 /**

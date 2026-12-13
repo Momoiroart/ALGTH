@@ -1,7 +1,7 @@
 // The shared loop's probe can wait for a finished scene, and a page that measured Lite stays Lite (Relief 14:37 P1, P2 4).
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type * as THREE from 'three';
-import { createRenderLoop } from './loop.ts';
+import { createRenderLoop, watchSlowRecovery } from './loop.ts';
 import { StageQuality, antialiasFor, liteCeiling, pageQuality } from './quality.ts';
 
 const fakeCanvas = () => ({ clientWidth: 100, clientHeight: 100, dataset: {} as Record<string, string>, addEventListener() {}, removeEventListener() {} }) as unknown as HTMLCanvasElement;
@@ -155,8 +155,55 @@ describe('the shared render loop', () => {
     expect(lost).not.toHaveBeenCalled();
     screen.run(5000, 15);
     expect(lost).toHaveBeenCalledExactlyOnceWith('slow');
-    expect(quality.slowLite).toBe(true);
+    expect(loop.tier).toBe('lite');
+    expect(quality.slowLite).toBe(false);
+    expect(quality.tier).not.toBe('lite');
     loop.dispose();
+  });
+  it('never retries a hard Lite probe', () => {
+    const quality = new StageQuality();
+    quality.limit('lite');
+    const screen = display();
+    const retry = vi.fn();
+    const cancel = watchSlowRecovery(retry, quality);
+    screen.run(5000);
+    expect(retry).not.toHaveBeenCalled();
+    expect(quality.tier).toBe('lite');
+    cancel();
+  });
+  it('recovers only after 60 uninterrupted focused display intervals, then backs off a second failure', () => {
+    const screen = display();
+    const quality = new StageQuality();
+    quality.slowLite = true;
+    quality.tier = 'lite';
+    const retry = vi.fn();
+    const win = new EventTarget();
+    const doc = Object.assign(new EventTarget(), { hidden: false, hasFocus: () => true });
+    vi.stubGlobal('window', win);
+    vi.stubGlobal('document', doc);
+    const stop = watchSlowRecovery(retry, quality);
+    screen.run(800);
+    screen.run(1200, 30);
+    screen.run(800);
+    doc.hidden = true;
+    doc.dispatchEvent(new Event('visibilitychange'));
+    screen.run(2000);
+    doc.hidden = false;
+    doc.dispatchEvent(new Event('visibilitychange'));
+    screen.run(950);
+    expect(retry).not.toHaveBeenCalled();
+    screen.run(100);
+    expect(retry).toHaveBeenCalledOnce();
+    expect(quality.slowLite).toBe(false);
+    expect(quality.tier).toBe('low');
+    stop();
+    quality.slowLite = true;
+    const cancel = watchSlowRecovery(retry, quality);
+    screen.run(2000);
+    cancel();
+    screen.run(31000);
+    expect(retry).toHaveBeenCalledOnce();
+    expect(quality.slowLite).toBe(true);
   });
   it('a hidden tab is not measured, and coming back starts the warm-up again', () => {
     const { screen, lost, loop } = slowWatch();

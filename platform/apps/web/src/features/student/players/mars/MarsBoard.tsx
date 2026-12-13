@@ -1,5 +1,6 @@
 // The same Mars scene, rendered ahead of time for Lite, reduced motion and devices without WebGL.
 // Tile anchors exported with the still keep the Rover and its run result on the correct tile.
+import type { CameraView } from './MarsCamera';
 import type { Cell, RoverRun } from '@algorithmics/posn/rover';
 import type { MarsMission } from '@algorithmics/posn/mars';
 import { marsCopy } from './copy';
@@ -8,11 +9,13 @@ import basecamp from '../../harbor/assets/mars-basecamp-cover.webp';
 import points from './art/still-points.json';
 
 const stills = import.meta.glob<string>('./art/still-*.webp', { eager: true, query: '?url', import: 'default' });
-const missionIds = ['straight', 'turn', 'zigzag', 'fix', 'build'];
+// Only these two paths still match the baked pictures.
+const missionIds = ['straight', 'turn'];
 
 /** rover-still.webp is drawn from above with the Rover's front pointing down the picture (south). */
 const ROT = { s: 0, e: -90, n: 180, w: 90 } as const;
-export function MarsBoard({ mission, run, locale }: {
+export function MarsBoard({ mission, run, locale, cameraView = 'story' }: {
+  cameraView?: CameraView;
   mission: MarsMission; run: RoverRun | null; locale: 'en' | 'th';
 }) {
   const t = marsCopy[locale];
@@ -27,8 +30,8 @@ export function MarsBoard({ mission, run, locale }: {
   const id = missionIds.indexOf(mission.id);
   const label = run ? t.where(run) : t.startAt;
   // Same status line as the 3D stage ("Rover at the dock" / "Rover at tile n of m"), so Lite and Full read alike.
-  const where = run?.passed ? t.atDock : t.at(Math.max(1, (run?.steps.filter(s => s.did === 'forward').length ?? 0) + 1), map.tiles.length);
-  if (id >= 0) return <><div className="mars-board mars-board-still" role="img" aria-label={label}>
+  const where = run?.passed ? t.atDock : t.at(Math.max(1, (run?.steps.filter(s => s.did === 'forward').length ?? 0) + 1), map.tiles.length + map.docks.length);
+  if (id >= 0 && cameraView === 'story') return <><div className="mars-board mars-board-still" role="img" aria-label={label}>
     {(['wide', 'phone'] as const).map(size => <div key={size} className={`mars-still-${size}`}>
       <img className="mars-still-backdrop" src={stills[`./art/still-${id}-${size}.webp`]} alt=""/>
       {points[`${id}-${size}` as keyof typeof points]?.map(p => {
@@ -49,6 +52,7 @@ export function MarsBoard({ mission, run, locale }: {
   return <div className="mars-board mars-board-basecamp">
     <img className="mars-terrain" src={basecamp} alt=""/>
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+      <g transform={cameraView === 'story' ? `translate(0 ${H * .14}) scale(1 .72)` : undefined}>
       {map.tiles.map(c => { const p = px(c); const lit = walked.has(c.join(','));
         return <g key={c.join(',')}><rect x={p.x + 4} y={p.y + 10} width={S - 8} height={S - 8} rx="8" fill="#7d4430"/>
           <rect x={p.x + 4} y={p.y + 4} width={S - 8} height={S - 8} rx="8" fill={lit ? '#f6e4cb' : '#e9cfb2'} stroke={lit ? '#9fe3f7' : '#c9e7f0'} strokeWidth={lit ? 4 : 2}/></g>; })}
@@ -67,6 +71,7 @@ export function MarsBoard({ mission, run, locale }: {
       })}
       {(() => { const p = px(end); return <image href={roverStill} x={p.x + 6} y={p.y + 6} width={S - 12} height={S - 12}
         transform={`rotate(${ROT[facing]} ${p.x + S / 2} ${p.y + S / 2})`}/>; })()}
+      </g>
     </svg>
   </div>;
 }

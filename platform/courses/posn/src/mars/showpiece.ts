@@ -51,7 +51,7 @@ export function starterProject(): BlockProgram {
   const start = starterBlocks(exhibition.starter).blocks.blocks;
   // Each sign has a separate script. The duplicate lines invite the learner to make the signs different.
   return programOf([...start, ...['A','B'].map((SPOT, i) => ({
-    type: 'rover_exhibit', fields: { SPOT }, x: 12, y: 302 + i * 154,
+    type: 'rover_exhibit', fields: { SPOT }, x: 12, y: 510 + i * 154,
     next: { block: { type: 'rover_say', fields: { MESSAGE: 'solar' } } },
   }))]);
 }

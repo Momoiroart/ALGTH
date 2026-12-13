@@ -31,12 +31,11 @@ describe('Quest banner words on the sea (BUG-001)', () => {
     expect(ratio(dark.surface, seaDeep)).toBeLessThan(1.5);
   });
 
-  it('banner words, the story line, the map link use the fixed light, never the theme surface', () => {
+  it('banner words, the story line, use the fixed light, never the theme surface', () => {
     expect(onSea).toBeDefined();
     expect(rule('.quest-banner')).toMatch(/color: var\(--quest-on-sea\)/);
     expect(rule('.quest-banner-line')).toMatch(/color: color-mix\(in oklab, var\(--quest-on-sea\) 88%/);
-    expect(rule('.quest-map')).toMatch(/color: var\(--quest-on-sea\)/);
-    for (const selector of ['.quest-banner', '.quest-banner-line', '.quest-map']) {
+    for (const selector of ['.quest-banner', '.quest-banner-line']) {
       expect(rule(selector), selector).not.toMatch(/(^|[\s;{])color: var\(--color-(surface|ink)\)/);
     }
     // No theme rule may override the banner's words.
@@ -54,24 +53,15 @@ describe('Quest banner words on the sea (BUG-001)', () => {
   });
 });
 
-describe('"Your quest" label (BUG-001)', () => {
-  const lamp = hexOf(tokens, '--map-lamp')!;
-  const desertInk = hexOf(tokens, '--island-desert-ink')!, desert = hexOf(tokens, '--island-desert')!;
-  it('keeps the desert ink on the light card and turns to the light sand on the dark card, 4.5:1 or more', () => {
-    expect(rule('.quest-goal-label')).toMatch(/color: var\(--island-desert-ink\)/);
-    expect(css).toMatch(/:root\[data-theme=dark\] \.quest-goal-label \{ color: var\(--island-desert\); \}/);
-    const cardLight = mix(lamp, light.surface, 0.14), cardDark = mix(lamp, dark.surface, 0.14);
-    expect(ratio(desertInk, cardLight)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(desert, cardDark)).toBeGreaterThanOrEqual(4.5);
-    expect(ratio(desertInk, cardDark)).toBeLessThan(2);
-  });
+it('places module titles on the theme surface in both modes', () => {
+  for (const [source, background] of [[tokens, light.surface], [shell, dark.surface]] as const) {
+    expect(ratio(hexOf(source, '--color-ink')!, background)).toBeGreaterThanOrEqual(4.5);
+  }
 });
 
-it('keeps compact module tabs and the lesson map separate from the Talk target', () => {
-  expect(css).toContain('max-width: min(482px, 49%)');
-  expect(css).toMatch(/\.quest-map \{[^}]*min-height: 48px/);
-  expect(css).toMatch(/\.quest-banner-copy \{ pointer-events: none/);
-  expect(css).toMatch(/\.quest-map \{\s*pointer-events: auto/);
+it('keeps the map action outside the banner with its own contrast tokens', () => {
+  expect(css).not.toContain('.quest-modules');
+  expect(css).toMatch(/^\.quest-start \{[^}]*min-height: 52px;[^}]*color: var\(--color-on-primary\)/m);
   expect(css).not.toMatch(/quest-banner-cue|quest-peek|quest-explore/);
   expect(ratio(hexOf(tokens, '--ink')!, onSea!)).toBeGreaterThanOrEqual(4.5);
 });

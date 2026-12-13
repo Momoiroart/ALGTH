@@ -87,9 +87,10 @@ it('keeps the picked class in every link and uses only that class\'s unlocks', (
     byClass: new Map([['A', lessons], ['B', [{ ...lessons[0]!, state: 'ready' }, { ...lessons[1]!, state: 'locked' }]]]) };
   const inB = hrefs('?course=knight&class=B', twoClasses);
   expect(inB).toContain('/learn?class=B');
-  expect(inB.filter(href => href.startsWith('/learn/lesson/')).every(href => href.includes('class=B'))).toBe(true);
-  expect(inB.some(href => href.startsWith('/learn/lesson/b'))).toBe(false);
-  expect(hrefs('?course=knight&class=A', twoClasses)).toContain('/learn/lesson/b?class=A&course=knight&unit=camp');
+  expect(inB.some(href => href.startsWith('/learn/lesson/'))).toBe(false);
+  for (const group of ['A','B']) {
+    expect(hrefs('?course=knight&class=' + group, twoClasses)).toContain('/learn/courses?course=knight&unit=camp&class=' + group + '&view=atlas');
+  }
 });
 
 it('keeps Pong\'s expedition for an HKICO course and the course selector without a course', () => {

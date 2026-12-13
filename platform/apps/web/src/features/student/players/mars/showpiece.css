@@ -1,6 +1,7 @@
 /* The route gets the space left after instructions, never the height of the SVG viewBox. */
 .mars-player.mars-showpiece {
   --show-ink: #12394a;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: clamp(624px, calc(100dvh - 150px), 820px);
   color: var(--mars-ink);

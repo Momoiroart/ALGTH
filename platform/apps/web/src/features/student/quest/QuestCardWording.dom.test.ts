@@ -43,29 +43,13 @@ describe('Quest card wording (Owner image-2 trio)', () => {
     expect(studentTh.questFindLabel).toBe('สิ่งที่จะเจอ');
   });
 
-  it.each(['th', 'en'] as const)('shows goal, try and find labels on the card in that order (%s)', locale => {
+  it.each(['th', 'en'] as const)('shows module progress and the map, never a lesson start (%s)', locale => {
     const t = show(locale);
-    const card = q('.quest-card')!;
-    const goal = card.querySelector('.quest-goal-label')!;
-    const tryHeading = [...card.querySelectorAll('h3')].find(node => node.textContent === t.questTry)!;
-    const findLabel = card.querySelector('.quest-prop-label')!;
-    expect(goal.textContent).toBe(t.questGoal);
-    expect(tryHeading).toBeTruthy();
-    expect(findLabel.textContent).toBe(t.questFindLabel);
-    // Document order: goal -> try -> find.
-    expect(goal.compareDocumentPosition(tryHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(tryHeading.compareDocumentPosition(findLabel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  });
-
-  it('keeps a single full find line after Start on short phones', () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
-    const t = show('th');
-    const start = q('.quest-start')!;
-    const line = q('.quest-find-detail .quest-prop-full')!;
-    expect(start.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(host.querySelectorAll('.quest-prop-full')).toHaveLength(1);
-    expect(line.textContent).toBe(t.questFindLines['ck-l2']);
-    expect(q('.quest-card-art')?.getAttribute('aria-hidden')).toBe('true');
+    expect(q('.quest-card-line')?.textContent).toContain(t.questModuleNumber(1));
+    expect(q('.quest-start')?.textContent).toBe(t.questMap);
+    expect(q('.quest-start')?.getAttribute('href')).toContain('&view=atlas');
+    expect(q('.quest-card a[href^="/learn/lesson/"]')).toBeNull();
+    expect(q('.quest-card-body > p:last-child')?.textContent?.length).toBeGreaterThan(20);
   });
 
   it.each([studentTh, studentEn])('has action copy for all eight Coding Knight and five Mars lessons', t => {

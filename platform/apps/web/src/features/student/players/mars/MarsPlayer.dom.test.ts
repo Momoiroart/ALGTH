@@ -22,7 +22,8 @@ vi.mock('three/addons/loaders/GLTFLoader.js', () => ({ GLTFLoader: class {
   setMeshoptDecoder() { return this; }
   async parseAsync(bytes: ArrayBuffer) { return { scene: stage.assets.get(new Uint8Array(bytes)[0]!)! }; }
 } }));
-vi.mock('@algorithmics/stage3d', () => ({
+vi.mock('@algorithmics/stage3d', async original => ({
+  ...await original<typeof import('@algorithmics/stage3d')>(),
   createRenderLoop: ({ draw, onLost }: { draw: () => void; onLost: (why: string) => void }) => {
     stage.lose = onLost;
     return { wake: draw, idle() {}, probe() {}, dispose() { stage.lose = undefined; },
@@ -210,8 +211,11 @@ it('runs a repeat program on the 3D stage: the lap badge shows each lap and clea
     expect(roverX()).toBe(0);
     expect(host.querySelector('.mars-lap')?.hasAttribute('hidden')).toBe(true); // the badge clears on reset
     await act(async () => stage.lose!('slow'));
-    expect(host.querySelector('.mars-3d')).toBeNull();
-    expect(host.querySelector('.mars-stage[data-fallback=slow] .mars-terrain')).not.toBeNull();
+    // Slow devices keep camera controls on a still 3D scene. A subsequent
+    // context loss still falls back to the live mission's vector route.
+    expect(host.querySelector('.mars-3d')).not.toBeNull();
+    await act(async () => stage.lose!('context'));
+    expect(host.querySelector('.mars-stage[data-fallback=context] .mars-terrain')).not.toBeNull();
   } finally { await act(async () => root.unmount()); host.remove(); base.remove(); stage.assets.clear(); stage.scene = undefined; document.documentElement.dataset.motion = 'calm'; }
 });
 
@@ -271,7 +275,7 @@ it.each(['en', 'th'] as const)('keeps real stills and the correct route for all 
   for (const [slug, lesson] of Object.entries(marsLessons)) {
     for (const mission of lesson.missions) {
       host.innerHTML = renderToStaticMarkup(createElement(MarsBoard, { mission, locale, run: null }));
-      if (slug === 'mars-m1l1') {
+      if (slug === 'mars-m1l1' && ['straight','turn'].includes(mission.id)) {
         expect(host.querySelectorAll('img.mars-still-backdrop')).toHaveLength(2);
       } else {
         expect(host.querySelector('img.mars-terrain')?.getAttribute('src')).toContain('mars-basecamp-cover.webp');

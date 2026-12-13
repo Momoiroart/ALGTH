@@ -17,7 +17,8 @@ vi.mock('three', async source => ({
     dispose() {}
   },
 }));
-vi.mock('@algorithmics/stage3d', () => ({
+vi.mock('@algorithmics/stage3d', async original => ({
+  ...await original<typeof import('@algorithmics/stage3d')>(),
   createRenderLoop: ({ draw }: {draw: () => void}) => ({
     wake: draw, idle(fn: typeof clock.idle) { clock.idle = fn; },
     animate(fn: (dt: number) => boolean) { clock.ticks.push(fn); }, dispose() {},

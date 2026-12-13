@@ -230,10 +230,10 @@ export const studentEn = {
   questCourseCards: 'Switch course', questCourseHere: 'You are here', questCourseLessons: (done: number, total: number) => `${done} / ${total} lessons`,
   // Owner #11777: a short cutscene and a hands-on tutorial the first time a learner meets a new feature (shared intro).
   introScroll: [
-    'Every quest is a scroll. Pick one from the list to unroll it.',
-    'The scroll tells you your goal, the reward and where to start.',
+    'Choose a module to see its story and your progress.',
+    'Open the lesson map, then choose a pin.',
   ],
-  introScrollTry: 'Tap a quest in this list to open its scroll.',
+  introScrollTry: 'Tap a module to see its details.',
   introTalk: (name: string) => [`${name} knows this land. Tap ${name} in the picture to hear what waits here.`],
   introTalkTry: (name: string) => `Tap ${name} in the picture.`,
   introCourses: [

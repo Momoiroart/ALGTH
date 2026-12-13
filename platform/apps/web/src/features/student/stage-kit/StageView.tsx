@@ -4,6 +4,7 @@
 // for assistive tech only.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
+import { watchSlowRecovery } from '@algorithmics/stage3d';
 import { createPortal } from 'react-dom';
 import type { CameraView, StageHandle, StageMode, StageTheme } from './stageScene';
 import { CameraSwitch } from './CameraSwitch';
@@ -116,9 +117,8 @@ export function StageView({ cols, rows, theme, picture, label, fallback, still, 
   const [cameraView, setCameraView] = useState<CameraView>('story');
   const currentView = useRef(cameraView);
   const prefs = useDevicePrefs();
-  // A slow but valid GPU can still draw the pilot on demand. Step down once
-  // without dropping a working 3D world or retrying a lost WebGL context.
-  const [onDemand, setOnDemand] = useState(false);
+  // Keep the cause separate: a failed device probe or lost context is not a stall.
+  const [onDemand, setOnDemand] = useState<'slow' | 'probe' | null>(null);
   const mode = onDemand ? 'still' : stageModeFor(prefs);
   const pilot = theme.id === 'ck-cave-dark' || theme.id === 'ck-camp-dusk' || theme.id === 'ck-camp-dusk-pilot';
   // Probe once per mount, not on every tap or animation update.
@@ -137,13 +137,18 @@ export function StageView({ cols, rows, theme, picture, label, fallback, still, 
         ready: () => { if (!controller.signal.aborted) setState('live'); }, lost: reason => {
           if (controller.signal.aborted) return;
           if (pilot && mode === 'full' && (reason === 'slow' || reason === 'probe')) {
-            setOnDemand(true);
+            setOnDemand(reason);
           } else fail();
         } })
         .then(stage => { if (!controller.signal.aborted) handle.current = stage; });
     }).catch(fail);
     return () => { controller.abort(); handle.current = undefined; };
   }, [boardKey, cols, rows, theme, mode, pilot]);
+
+  useEffect(() => {
+    if (!pilot || state !== 'live' || onDemand !== 'slow' || prefs.lite || prefs.reducedMotion) return;
+    return watchSlowRecovery(() => setOnDemand(null));
+  }, [pilot, state, onDemand, prefs.lite, prefs.reducedMotion]);
 
   // Every new picture wakes the scene: it tweens there (full) or draws it once (still).
   useEffect(() => { handle.current?.wake(); }, [picture]);

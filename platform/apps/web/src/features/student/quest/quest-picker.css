@@ -21,18 +21,6 @@
 .quest h1 { margin: 0; font-size: var(--type-display); line-height: 1.25; font-weight: 800; }
 .quest-section-title { margin: 0 0 8px; font-size: var(--type-h3); line-height: 1.4; font-weight: 800; }
 
-.quest-modules ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.quest-module { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px;
-  padding: 8px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface);
-  color: var(--color-ink); font: inherit; text-align: start; cursor: pointer; transition: border-color var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out); }
-.quest-module img { width: 56px; height: 44px; object-fit: contain; }
-.quest-module-copy { display: grid; min-width: 0; }
-.quest-module-copy small { color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; }
-.quest-module-title { font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
-.quest-module-count { display: inline-flex; align-items: center; gap: 4px; color: var(--color-muted); font-size: var(--type-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.quest-module[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: inset 0 0 0 1px var(--color-primary); }
-.quest-module[data-locked] { background: var(--color-tab-track); }
-.quest-module:hover { border-color: var(--color-primary); }
 .quest-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .quest-banner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px;
@@ -52,9 +40,6 @@
 .quest-bar { display: block; box-sizing: border-box; width: min(240px, 40vw); height: 8px; overflow: hidden; border-radius: var(--radius-chip); background: var(--map-harbor-sea-deep);
   border: 1.5px solid color-mix(in oklab, var(--map-lamp) 70%, var(--map-harbor-sea)); }
 .quest-bar > span { display: block; height: 100%; background: var(--map-lamp); }
-.quest-map { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--radius-control);
-  color: var(--quest-on-sea); font-weight: 800; text-decoration: none; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--quest-on-sea) 45%, transparent); }
-.quest-map:hover { background: var(--map-harbor-sea-deep); }
 /* Self-score wip-2 (1440): a 360 px island made the banner ~410 px and pushed the quests under the fold; the mock's
    banner is ~270 px with the island standing past its lower edge. */
 .quest-banner-art { justify-self: end; max-width: 100%; max-height: 250px; width: auto; margin-block: -10px -24px; height: auto; filter: drop-shadow(0 14px 12px color-mix(in oklab, var(--color-ink) 55%, transparent)); }
@@ -71,7 +56,7 @@
 
 /* Owner 11 Dec / SCOPE-QUEST-ATLAS §2 (mock Quest-Picker-Desktop): wide, the module banner spans the top and the numbered
    quest list sits on the left beside the quest card (details + Start) on the right, so at 1366x768 the list heading, a real
-   quest row and Start share the first screen. Grid areas place them; DOM order is banner, card, list (no CSS order). */
+   quest row and Start share the first screen. Grid areas place them; DOM order is banner, list, card (no CSS order). */
 .quest-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
 @media (min-width: 1011px) {
   .quest-stage { grid-template-columns: minmax(240px, 0.8fr) minmax(0, 2fr); grid-template-areas: "banner banner" "list card"; align-items: start; }
@@ -81,8 +66,6 @@
   .quest-stage > .quest-list .quest-section-title { margin: 0 0 6px; }
   .quest-stage > .quest-list ol { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .quest-stage > .quest-list .quest-list-item { min-height: 48px; padding: 6px 10px; }
-  .quest-stage > .quest-card { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); }
-  .quest-stage > .quest-card .quest-card-art img { width: min(100%, 130px); }
   /* QA 10:56 (2529/2548): Start keeps a button's width instead of stretching across a very wide card. */
   .quest-stage .quest-start { max-width: 420px; }
 }
@@ -96,46 +79,27 @@
 .quest-list-number { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-chip); background: var(--color-tab-track);
   color: var(--color-ink); font-weight: 800; font-variant-numeric: tabular-nums; }
 .quest-list-item[aria-pressed="true"] .quest-list-number { background: var(--color-primary); color: var(--color-on-primary); }
-.quest-list-item[data-state="completed"] .quest-list-number, .quest-list-item[data-state="mastered"] .quest-list-number { background: var(--color-fits); color: var(--color-on-primary); }
-.quest-list-copy { display: grid; min-width: 0; }
+.quest-list-copy { position: relative; display: grid; min-width: 0; }
 .quest-list-title { font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
 /* Impeccable 24/40: muted on the sea-tinted list was 4.44:1 (light). 75% muted in ink: 5.69:1 on the list, 6.49:1 on
    the chosen row, 6.64:1 on hover (light); 8.58:1 dark. Locked rows add a lock so the state is not colour/word alone. */
 .quest-list-state { display: inline-flex; align-items: center; gap: 4px; color: color-mix(in oklab, var(--color-muted) 75%, var(--color-ink)); font-size: var(--type-small); line-height: 1.5; }
 .quest-list-state > svg { flex: 0 0 auto; }
 
-.quest-card { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); overflow: hidden; border-radius: var(--radius-card);
+.quest-card { display: grid; grid-template-columns: minmax(0, 1fr); overflow: hidden; border-radius: var(--radius-card);
   background: var(--color-surface); box-shadow: var(--card-shadow); }
 .quest-card-body { display: grid; align-content: start; gap: 6px; padding: 20px 22px; }
 .quest-card-line { margin: 0; color: var(--color-primary); font-weight: 800; font-size: var(--type-small); }
 .quest-card h2 { margin: 0 0 6px; font-size: var(--type-h2); line-height: 1.4; font-weight: 800; }
-.quest-card h3 { margin: 6px 0 0; font-size: var(--type-body); line-height: 1.5; font-weight: 800; }
 .quest-card p { margin: 0; line-height: 1.6; }
-.quest-reward { display: inline-flex; align-items: center; gap: 6px; }
-.quest-reward svg { color: var(--color-star); }
 .quest-start { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin-top: 12px; padding: 10px 18px;
   border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); font-weight: 800; text-decoration: none; }
 .quest-start:active { transform: scale(.98); }
 .quest-locked { display: flex; align-items: center; gap: 8px; margin-top: 12px !important; padding: 12px 14px; border-radius: var(--radius-control); background: var(--color-tab-track); color: var(--color-ink); }
 .quest-locked > svg { flex: 0 0 auto; }
-.quest-card-art { display: grid; place-items: center; align-content: center; gap: 10px; margin: 0; padding: 16px; background: var(--island-desert-soft); }
-.quest-card-art figcaption { color: var(--island-desert-ink); font-weight: 800; font-size: var(--type-small); line-height: 1.5; text-align: center; }
-/* Item 4 (Owner image-2): the "Things you will meet" label stays visible at every width, so the three card labels
-   (goal / try / find) read the same on phones as on desktop. */
-.quest-prop-label { display: block; margin-bottom: 2px; }
-.quest-card:not(:has(.quest-card-art)) { grid-template-columns: minmax(0, 1fr); }
-.quest-card-art img { width: min(100%, 200px); height: auto; filter: drop-shadow(0 10px 8px color-mix(in oklab, var(--color-ink) 40%, transparent)); }
 .quest-empty { padding: 24px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
 
-/* Stacked (also SELECTOR_STACKED in QuestPicker): one column; module cards one per row so titles keep two lines. */
-@media (max-width: 1010px) { .quest-stage { grid-template-columns: minmax(0, 1fr); } .quest-modules ul { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) {
-  /* QA 09:59 (320): status on its own line so the module title keeps the card's width. */
-  .quest-module { grid-template-columns: 44px minmax(0, 1fr); padding: 8px 12px; }
-  .quest-module img { width: 44px; height: 36px; }
-  .quest-module-count { grid-column: 2; }
-  /* Quest first-screen probe (fab83219): at 320×700 Start sat 92 px under the bottom bar. Phones: label and select on
-     one row, tighter rhythm, and the reward heading read by screen readers only (the star line says it). */
   .quest { gap: 12px; }
   .quest-head { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
   .quest-back { min-height: 44px; }
@@ -145,15 +109,9 @@
   .quest-course select { width: 100%; min-width: 0; }
   .quest-card-body { gap: 4px; padding: 14px 16px; }
   .quest-card h2 { margin-bottom: 2px; }
-  .quest-card h3.quest-reward-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .quest-start { margin-top: 8px; }
   .quest-banner { grid-template-columns: minmax(0, 1fr); padding: 20px; }
   .quest-banner-art { justify-self: center; width: min(78%, 300px); }
-  .quest-card { grid-template-columns: minmax(0, 1fr); }
-  /* Phone: the prop and its line sit in one short row under the Start button. */
-  .quest-card-art { grid-template-columns: 72px minmax(0, 1fr); justify-items: start; padding: 10px 16px; }
-  .quest-card-art img { width: 72px; }
-  .quest-card-art figcaption { text-align: start; }
   .quest-banner-art { max-height: 180px; margin-block: 0; }
 }
 /* ---- v2 (Owner #11777) ---- */
@@ -192,10 +150,7 @@
   .quest:has(.quest-courses) { gap: 10px; }
   .quest:has(.quest-courses) .quest-card-body { gap: 4px; padding: 12px 16px; }
   .quest:has(.quest-courses) .quest-card h2 { margin-bottom: 0; }
-  .quest:has(.quest-courses) .quest-card h3 { margin-top: 2px; }
-  .quest:has(.quest-courses) .quest-reward-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .quest:has(.quest-courses) .quest-start { margin-top: 4px; }
-  .quest:has(.quest-courses) .quest-goal { padding: 4px 8px; font-size: var(--type-body); }
 }
 
 /* Q4 ก / Q5 ข: the living module banner (Coding Knight M1/M2): the scene fills the banner behind the words, a still of the
@@ -233,7 +188,6 @@
   html[data-lite] .quest-banner[data-wallpaper="ck-m2"] .quest-banner-backdrop { background-color: #8b96b2; }
 }
 @media (min-width: 1366px) {
-  .quest-banner[data-wallpaper] .quest-map { padding-inline: 10px; white-space: nowrap; }
 }
 @media (max-width: 720px) {
   .quest-banner[data-wallpaper] { min-height: 260px; padding: 180px 10px 10px; }
@@ -252,75 +206,22 @@
   .quest-banner-backdrop picture, .quest-banner-still { object-position: center; }
 }
 
-/* Q6 ก: the quest card is a quest scroll. It unrolls from the top when a quest is chosen; rolled paper edges top and bottom. */
+/* Q6 ก: the quest card is a quest scroll. Fade the content on selection without clipping or blocking the map action. */
 .quest-card[data-scroll] { position: relative; border-block: 8px solid var(--island-desert-soft);
   box-shadow: var(--card-shadow), inset 0 6px 6px -6px color-mix(in oklab, var(--island-desert-ink) 30%, transparent), inset 0 -6px 6px -6px color-mix(in oklab, var(--island-desert-ink) 30%, transparent); }
-.quest-card[data-unroll="0"] .quest-card-body, .quest-card[data-unroll="1"] .quest-card-body { animation: quest-unroll-a 460ms var(--ease-out) both; }
+.quest-card[data-unroll="0"] .quest-card-body, .quest-card[data-unroll="1"] .quest-card-body { animation: quest-unroll-a var(--duration-quick) var(--ease-out) both; }
 .quest-card[data-unroll="1"] .quest-card-body { animation-name: quest-unroll-b; }
-@keyframes quest-unroll-a { from { clip-path: inset(0 0 100% 0); opacity: .4; } to { clip-path: inset(0); opacity: 1; } }
-@keyframes quest-unroll-b { from { clip-path: inset(0 0 100% 0); opacity: .4; } to { clip-path: inset(0); opacity: 1; } }
-/* #7242: the goal reads as a quest ("Light all lantern to show the way"). */
-.quest-goal { display: grid; gap: 2px; margin: 2px 0 4px !important; padding: 8px 12px; border-inline-start: 4px solid var(--map-lamp);
-  border-radius: 0 var(--radius-control) var(--radius-control) 0; background: color-mix(in oklab, var(--map-lamp) 14%, var(--color-surface));
-  font-weight: 800; font-size: var(--type-h3); line-height: 1.4; }
-.quest-goal-label { color: var(--island-desert-ink); font-size: var(--type-small); font-weight: 800; line-height: 1.4; }
-/* QA BUG-001: the desert ink is 1.7:1 on the dark card's lamp tint; the light sand reads 5.8:1 there. */
-:root[data-theme=dark] .quest-goal-label { color: var(--island-desert); }
-@media (max-width: 720px) { .quest-goal { font-size: var(--type-body); padding: 6px 10px; } .quest-courses ul { grid-auto-columns: minmax(150px, 62vw); } }
-/* Lead CP0 320x568: Start/Continue follows the goal line, above the learner tab bar. */
+@keyframes quest-unroll-a { from { opacity: .78; } to { opacity: 1; } }
+@keyframes quest-unroll-b { from { opacity: .78; } to { opacity: 1; } }
+@media (max-width: 720px) { .quest-courses ul { grid-auto-columns: minmax(150px, 62vw); } }
+/* Lead CP0 320x568: Map follows the module title, above the learner tab bar. */
 @media (max-width: 720px) and (max-height: 640px) {
   .quest:has(.quest-courses) .quest-card-body { gap: 2px; padding: 8px 14px; }
-  .quest:has(.quest-courses) .quest-goal { padding: 2px 6px; }
 }
-@media (max-width: 360px) {
-  .quest-head .quest-pickers { grid-column: 1; grid-row: auto; margin: 2px 0 0; }
-  .quest-head .quest-course { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
-  .quest-course-line { overflow-wrap: anywhere; }
-  .quest-card-body { padding-block: 8px 12px; }
-  .quest-card-body > .quest-card-art { grid-template-columns: 40px minmax(0, 1fr); padding: 4px 8px; border-radius: var(--radius-control); }
-  .quest-card-body > .quest-card-art img { width: 40px; }
-}
-
-.quest-course-card { min-width: 48px; }
-.quest-course-card:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
-.quest-course-placeholder { display: grid; place-items: center; background: var(--color-primary-soft); }
-.quest-find-detail { overflow-wrap: anywhere; }
-
-/* A short phone has room for the action and prop together, but not for a separate prop row above the tab bar. */
-@media (max-width: 360px) and (max-height: 640px) {
-  .quest-card-body:has(> .quest-start + .quest-card-art) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 6px; }
-  .quest-card-body:has(> .quest-start + .quest-card-art) > * { grid-column: 1 / -1; }
-  .quest-card-body:has(> .quest-start + .quest-card-art) > .quest-start { grid-column: 1; align-self: start; margin-top: 0; padding-inline: 8px; gap: 4px; }
-  .quest-card-body:has(> .quest-start + .quest-card-art) > .quest-start svg { flex: 0 0 16px; }
-  .quest-card-body > .quest-start + .quest-card-art { grid-column: 2; grid-template-columns: 24px minmax(0, 1fr); gap: 4px; padding: 2px 4px; }
-  .quest-card-body > .quest-start + .quest-card-art img { width: 24px; }
-}
-
-/* QA 320x568 TH: a 2-line Thai goal (ck-l2/ck-l6) costs ~12px more than EN, so short narrow phones
-   reclaim vertical space above the action row to keep CTA/prop >= 20px above the fixed tab bar.
-   Keep the goal line-height generous: Thai tone marks must not clip. */
-@media (max-width: 360px) and (max-height: 620px) {
-  .quest-card[data-scroll] { border-block-width: 6px; }
-  .quest .quest-card-body { gap: 1px; padding: 6px 14px; }
-  .quest .quest-goal { padding: 2px 6px; }
-  .quest-goal { margin: 0 0 2px !important; }
-  .quest-goal-label { line-height: 1.25; }
-  .quest .quest-start { min-height: 48px; margin-top: 0; }
-  .quest-head .quest-pickers { margin: 0; }
-}
-
-/* Keep the lock reason full-width, but pull its prop away from the bottom edge on short phones. */
-@media (max-width: 360px) and (max-height: 620px) {
-  .quest-card-body > .quest-locked { margin-top: 4px !important; padding-block: 8px; }
-  .quest-card-body > .quest-locked + .quest-card-art { grid-template-columns: 32px minmax(0, 1fr); gap: 6px; padding-block: 2px; }
-  .quest-card-body > .quest-locked + .quest-card-art img { width: 32px; }
-}
-
 /* Short laptops: the list heading must sit fully above the fold at 1366x768; reclaim room between sections only. */
 @media (min-width: 1011px) and (max-height: 800px) {
   .quest, .quest:has(.quest-courses) { row-gap: 2px; }
   .quest-head { row-gap: 2px; }
-  .quest-modules .quest-section-title { margin-bottom: 4px; }
   .quest-list { padding-block-start: 6px; }
   /* Owner 11 Dec layout (banner on top, list beside the card), first run 4dec4b9d: Start sat 13-48 px under the fold at
      1366x768 / 1011x768. Reclaim the banner's inner padding, the stage gap and the goal's second line; button sizes
@@ -330,14 +231,9 @@
   .quest-stage > .quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(60%, 720px); padding-block: 0; row-gap: 2px; }
   .quest-stage > .quest-banner[data-wallpaper] .quest-banner-backdrop { inset-inline-start: 58%; }
   .quest-stage > .quest-card .quest-card-body { padding-block-start: 6px; }
-  .quest-stage > .quest-card .quest-goal { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
-  /* 1011-1365 px EN: Map link wrapped to two lines; keep the 48 px control on one line. */
-  .quest-stage > .quest-banner[data-wallpaper] .quest-map { white-space: nowrap; }
   /* Long EN module and story lines wrap to two lines on narrow laptops: tighten only the text leading, not the targets.
      Module titles are headings (Thai >=1.35); the story line is body text (Thai never under 1.5). */
-  .quest-module-title { line-height: 1.35; }
   .quest-stage > .quest-banner[data-wallpaper] .quest-banner-line { line-height: 1.5; }
-  .quest-module { padding-block: 6px; }
 }
 
 /* Fixed phone bar shell (standard .app-navigation at <=639 px): a unit-only Quest URL keeps that bar, leaving ~494 px
@@ -360,8 +256,7 @@
 @media (prefers-reduced-motion: reduce) { .quest *, .quest *::before { transition: none !important; animation: none !important; } }
 .quest[data-calm] * { transition: none !important; animation: none !important; }
 
-/* Quest Picker • one course rail, a content-sized module row, then one interactive scene. */
-.quest-module-short { display: none; }
+/* Quest Picker • one course rail, one scene, then the module list and map action. */
 .quest[data-world] { gap: 10px; }
 .quest[data-world] .quest-head {
   grid-template-columns: 48px max-content auto minmax(0, 1fr); align-items: center; gap: 8px;
@@ -381,32 +276,17 @@
 .quest[data-world] .quest-head .quest-course-card img { width: 44px; height: 44px; border-radius: var(--radius-control); }
 .quest[data-world] .quest-head .quest-course-copy { padding: 0; font-size: var(--type-small); }
 .quest[data-world] :is(.quest-back span, .quest-course-line, .quest-course > span, .quest-courses h2,
-  .quest-course-copy small, .quest-modules h2, .quest-goal-label) {
+  .quest-course-copy small) {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
-.quest[data-world] .quest-modules ul {
-  display: flex; gap: 8px; overflow-x: auto; justify-content: safe center; scroll-snap-type: x proximity; padding: 2px;
-}
-.quest[data-world] .quest-modules li { flex: 0 0 auto; max-width: min(482px, 49%); scroll-snap-align: start; }
-.quest[data-world] .quest-module { min-height: 54px; padding: 5px 12px; gap: 10px; height: 100%; }
-.quest[data-world] .quest-module img { width: 60px; height: 42px; object-fit: cover; border-radius: var(--radius-control); }
-.quest[data-world] .quest-module-copy { line-height: 1.3; }
-.quest[data-world] .quest-module-title { font-size: var(--type-small); }
 .quest[data-world] .quest-stage { gap: 12px; }
 .quest[data-world] .quest-stage > .quest-banner { background: var(--ink); }
 .quest[data-world] .quest-stage > .quest-banner .quest-banner-copy { pointer-events: none; }
-.quest[data-world] .quest-stage > .quest-banner .quest-map {
-  pointer-events: auto; background: var(--quest-on-sea); color: var(--ink); font-size: var(--type-body);
-}
 .quest[data-world] .quest-banner-line { color: var(--quest-on-sea); }
-.quest[data-world] .quest-map:focus-visible { outline-offset: 2px; }
 .quest[data-world] .quest-banner-hit:focus-visible { outline-offset: -4px; }
-.quest[data-world] .quest-goal { background: none; padding: 0; border: 0; font-weight: 600; }
 .quest[data-world] .quest-list { background: transparent; padding-inline: 0; }
 .quest[data-world] .quest-list-item { min-height: 48px; }
 .quest[data-world] .quest-list-copy { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
-.quest[data-world] .quest-card-art { background: linear-gradient(90deg, var(--color-surface), var(--island-desert-soft) 55%); }
-.quest[data-world] .quest-card-art figcaption { background: var(--color-surface); color: var(--color-ink); border-radius: var(--radius-control); padding: 6px; }
 .quest[data-world] .quest-start { min-height: 52px; }
 
 @media (min-width: 1011px) {
@@ -419,8 +299,7 @@
   }
   .quest[data-world] .quest-stage > .quest-banner h2 { font-size: var(--type-h1); }
   .quest[data-world] .quest-stage > .quest-banner .quest-banner-line { height: 3em; line-height: 1.5; }
-  .quest[data-world] .quest-stage > .quest-card { grid-template-columns: minmax(0, 1fr) minmax(180px, 30%); }
-  .quest[data-world] .quest-stage > .quest-card > .quest-card-art img { width: min(100%, 150px); }
+
   .quest[data-world="ck-m2"] .quest-stage > .quest-banner:not([data-motion-pack]) {
     background: linear-gradient(90deg, #1b2440eb 0%, #1b2440d9 44%, #1b2440 58%, transparent 80%),
       url('../../../../../../packages/ui/src/art/frost-bg-far.webp') center / cover;
@@ -438,18 +317,14 @@
   .quest[data-world] .quest-head { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px; }
   .quest[data-world] .quest-head .quest-courses ul { justify-content: start; }
   .quest[data-world] .quest-head > .quest-courses { grid-area: 2 / 1 / 3 / -1; width: 100%; }
-  .quest[data-world] .quest-head .quest-course select { width: clamp(94px, 28vw, 148px); padding-inline: 6px; }
+  .quest[data-world] .quest-head .quest-course select { width: clamp(94px, 28vw, 148px); padding-inline: 6px; font-size: var(--type-small); }
+  .quest[data-world]:lang(en) .quest-head .quest-course select { min-width: 112px; }
   .quest[data-world] .quest-head .quest-course { display: flex; }
   .quest[data-world] .quest-stage > .quest-banner { min-height: 0; }
 }
 @media (max-width: 720px) {
   .quest[data-world] { gap: 6px; --quest-strip: 140px; }
-  .quest[data-world] .quest-modules li { flex: 1 0 calc(50% - 4px); }
-  .quest[data-world] .quest-module { display: flex; justify-content: center; gap: 4px; min-height: 48px; padding: 4px; }
-  .quest[data-world] .quest-module img { display: none; }
-  .quest[data-world] .quest-module-copy { font-size: var(--type-small); }
-  .quest[data-world] .quest-module-short { display: block; }
-  .quest[data-world] :is(.quest-module-title:has(+ .quest-module-short), .quest-module-count, .quest-banner-progress .quest-bar) {
+  .quest[data-world] .quest-banner-progress .quest-bar {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
   }
   .quest[data-world] .quest-stage > .quest-banner { padding: var(--quest-strip) 10px 6px; }
@@ -464,7 +339,6 @@
   .quest[data-world] .quest-banner .quest-banner-copy {
     grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; align-items: center; padding: 0; background: transparent;
   }
-  .quest[data-world] .quest-stage > .quest-banner .quest-map { grid-area: 1 / 2 / 3 / 3; padding-inline: 10px; font-size: var(--type-small); }
   .quest[data-world] .quest-banner h2 { font-size: var(--type-body); }
   .quest[data-world] .quest-banner-progress { grid-column: 1; font-size: var(--type-small); }
   .quest[data-world] .quest-stage .quest-banner-line { grid-area: 1 / 1 / 3 / 2; height: auto; min-height: 0; font-size: var(--type-small); }
@@ -473,11 +347,6 @@
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
   }
   .quest[data-world] .quest-stage > .quest-card .quest-card-body { padding: 8px 14px; gap: 4px; }
-  .quest[data-world] .quest-stage > .quest-card:has(> .quest-card-art) :is(h2, .quest-card-line) { padding-inline-end: 62px; }
-  .quest[data-world] .quest-stage > .quest-card > .quest-card-art img {
-    position: absolute; inset: 4px 10px auto auto; width: 58px; height: 58px; object-fit: contain;
-  }
-  .quest[data-world] .quest-stage > .quest-card > .quest-card-art { grid-template-columns: 1fr; padding: 0 12px; background: none; }
   .quest[data-world] .quest-card-body .quest-start { margin: 0; }
   .quest[data-world] .quest-card h2 { font-size: var(--type-h3); }
 }
@@ -489,15 +358,49 @@
   .quest[data-world] .quest-stage .quest-banner-copy { min-height: 48px; }
 }
 
-/* Three official paper tracks share the Quest list and scroll. Keep all nine targets visible on desktop. */
-.quest .scholar-sets h3 { margin: 8px 0 4px; font-size: var(--type-body); }
-.quest .scholar-sets ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.quest .scholar-sets .quest-list-item {
-  grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; padding: 4px 1px;
-  min-height: 56px; font-size: var(--type-small); line-height: 1.5;
-}
-.scholar-sets .quest-list-item:not([aria-pressed=true], :hover) {
+/* Drop 2.1 · the map is the only way forward. Keep module choice and progress together. */
+.quest[data-world] .quest-list { padding-block: 6px; box-shadow: none; }
+.quest[data-world] .quest-list ol { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.quest .quest-list-item {
+  min-height: 52px; padding: 6px 10px; gap: 8px;
   border-color: var(--color-border); background: var(--color-surface);
+  box-shadow: inset 0 -3px color-mix(in oklab, var(--color-ink) 7%, transparent);
 }
-.scholar-sets strong { display: inline-flex; align-items: center; gap: 2px; }
-.quest[data-world=hkico] .quest-card { scroll-margin-block: 16px; }
+.quest .quest-list-item:hover { border-color: var(--color-primary); }
+.quest .quest-list-item[aria-pressed=true] {
+  background: var(--color-primary-soft); border: 2px solid var(--color-primary); padding: 5px 9px;
+}
+.quest .quest-start {
+  margin: 0 0 6px; box-shadow: inset 0 2px color-mix(in oklab, var(--color-on-primary) 24%, transparent),
+    0 4px color-mix(in oklab, var(--color-primary) 64%, var(--ink));
+}
+.quest .quest-start span { flex: 1; }
+.quest .quest-start:hover { text-decoration: underline; text-underline-offset: 4px; }
+.quest .quest-start:active { transform: translateY(2px); box-shadow: 0 2px var(--ink); }
+.quest[data-calm] .quest-start:active { transform: none; }
+.quest :is(.quest-start, .quest-list-item):focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.quest .quest-card-body { overflow-wrap: anywhere; }
+.quest .quest-card-body h2 { line-height: 1.5; }
+@media (max-width: 1010px) {
+  .quest[data-world] .quest-stage { gap: 8px; }
+  .quest[data-world] .quest-list { padding-block: 0; }
+  .quest .quest-section-title { font-size: var(--type-body); margin-bottom: 4px; }
+  .quest .quest-list-item { font-size: var(--type-small); }
+  .quest[data-world] .quest-stage > .quest-card .quest-card-body { gap: 8px; }
+  .quest .quest-card-body h2 { margin: 0; }
+  .quest[data-world] .quest-card-body .quest-start { margin-bottom: 6px; }
+}
+@media (max-width: 720px) and (max-height: 740px) {
+  .quest[data-world] .quest-list ol {
+    display: flex; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px; gap: 8px;
+  }
+  .quest .quest-list li { flex: 1 0 84%; scroll-snap-align: center; }
+  .quest .quest-list-item:focus-visible { outline-offset: 0; }
+  .quest .quest-list-number { width: 30px; height: 30px; }
+  .quest .quest-list-item { grid-template-columns: 30px minmax(0, 1fr); height: 100%; padding-inline: 6px; }
+  .quest[data-world] .quest-stage > .quest-card .quest-card-body { padding: 6px 10px; }
+  .quest[data-world] .quest-list-copy { gap: 4px; }
+  .quest[data-world] .quest-list-state { white-space: nowrap; }
+  .quest[data-world] .quest-list-item { min-height: 50px; }
+  .quest[data-world] .quest-list-title { line-height: 1.5; }
+}

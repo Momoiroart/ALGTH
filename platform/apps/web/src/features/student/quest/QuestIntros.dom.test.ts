@@ -38,7 +38,7 @@ describe.each(['en', 'th'] as const)('Quest Picker first-time intros (%s)', loca
     expect(document.querySelectorAll('.intro-cutscene')).toHaveLength(1);
     skipCutscene(); skipCutscene();
     expect(q('.intro-coach')?.textContent).toContain(t.introScrollTry);
-    act(() => document.querySelectorAll<HTMLButtonElement>('.quest-list-item')[1]!.click());
+    act(() => document.querySelectorAll<HTMLButtonElement>('.quest-list-item')[0]!.click());
     expect(intros.seen('guest', 'quest.scroll')).toBe(true);
     // 2. Talk to Kit.
     expect(q('.intro-cutscene')?.dataset.feature).toBe('quest.talk');

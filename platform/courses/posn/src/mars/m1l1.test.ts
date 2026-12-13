@@ -17,9 +17,9 @@ describe('Mars M1L1 missions', () => {
   const answers: Record<string, RoverBlock[]> = {
     straight: [G, F, F, F, F, D],
     turn: [G, F, F, F, L, F, F, D],
-    zigzag: [G, F, L, F, R, F, L, F, R, F, D],
-    fix: [G, F, F, L, F, F, D],
-    build: [G, F, F, L, F, R, F, L, F, D],
+    zigzag: [G, F, F, L, F, F, R, F, F, L, F, R, F, D],
+    fix: [G, F, F, L, F, F, L, F, F, D],
+    build: [G, F, F, L, F, F, R, F, F, D],
   };
 
   it('every mission has a known answer within its block limit', () => {
@@ -34,8 +34,8 @@ describe('Mars M1L1 missions', () => {
 
   it('the build mission takes either dock', () => {
     const m = mission('build');
-    expect(runRover(program([G, F, F, R, F, F, D]), m.map).passed).toBe(false); // (2,-1) then (2,-2) is off the path
-    expect(runRover(program([G, F, F, R, F, L, F, F, D]), m.map)).toMatchObject({ passed: true, end: [4, -1] });
+    expect(runRover(program([G, F, F, R, F, F, F, D]), m.map).passed).toBe(false); // third step south leaves the lane
+    expect(runRover(program([G, F, F, R, F, F, L, F, F, F, L, F, D]), m.map)).toMatchObject({ passed: true, end: [5, -1] });
   });
 
   it('the fix-it starter fails and shows where it went wrong', () => {

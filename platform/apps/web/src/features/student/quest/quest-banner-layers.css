@@ -32,7 +32,6 @@
   .quest-stage > .quest-banner[data-wallpaper][data-layers] .quest-banner-copy { max-width: min(66%, 760px); row-gap: 0; column-gap: 12px;
     grid-template-columns: minmax(0, 1fr) auto; }
   .quest-stage > .quest-banner[data-wallpaper][data-layers] .quest-banner-copy > h2 { grid-column: 1; grid-row: 1; min-width: 0; }
-  .quest-stage > .quest-banner[data-wallpaper][data-layers] .quest-map { grid-column: 2; grid-row: 1; align-self: start; }
   .quest-stage > .quest-banner[data-wallpaper][data-layers] .quest-banner-copy > .quest-banner-line { grid-column: 1 / -1; grid-row: 2; }
   .quest-stage > .quest-banner[data-wallpaper][data-layers] .quest-banner-progress { grid-column: 1 / -1; grid-row: 3; }
 }

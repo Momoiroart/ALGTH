@@ -73,12 +73,12 @@ it('returns from Atlas to the same Quest card and carries an explicit choice bac
   const click = async (selector: string) => {
     await act(async () => { host.querySelector<HTMLElement>(selector)!.click(); });
   };
-  await click('.quest-map');
+  await click('.quest-start');
   expect(host.querySelector('[data-stop="ck-l2"] button')?.getAttribute('aria-pressed')).toBe('true');
   await click('[data-stop="ck-l1"] button');
   await click('.atlas-key a');
-  expect(host.querySelector('.quest-card')?.getAttribute('data-state')).toBe('completed');
-  await click('.quest-map');
+  expect(host.querySelector('.quest-start')?.getAttribute('href')).toContain('stop=ck-l1');
+  await click('.quest-start');
   expect(host.querySelector('[data-stop="ck-l1"] button')?.getAttribute('aria-pressed')).toBe('true');
   expect(host.querySelector('.atlas-start')?.getAttribute('href')).toBe('/learn/lesson/a?course=knight&unit=camp');
 });

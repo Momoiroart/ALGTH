@@ -1,24 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { checkRoute, flagStacks, planTurns, runRoute, runRover, starterBlocks, type Cell } from '../blocks/rover.ts';
+import { checkRoute, flagStacks, planTurns, runRoute, runRover, starterBlocks, type Cell, type RoverStarter } from '../blocks/rover.ts';
 import { m1l3Missions } from './m1l3.ts';
 import { marsLessons, marsCheckIds } from './m1l1.ts';
 import type { BlockProgram } from '../blocks/run.ts';
 
-type Saved = { type: string; x?: number; y?: number; next?: { block: Saved } };
-const chain = (types: readonly string[]): Saved | undefined => types.length
-  ? { type: types[0]!, ...(types.length > 1 ? { next: { block: chain(types.slice(1))! } } : {}) } : undefined;
-const program = (...stacks: (readonly string[])[]): BlockProgram =>
-  ({ blocks: { languageVersion: 0, blocks: stacks.map((s, i) => ({ ...chain(s)!, x: 0, y: i * 100 })) } }) as BlockProgram;
+const program = (steps: readonly RoverStarter[]) => starterBlocks(steps) as BlockProgram;
+const repeat = (n: number): RoverStarter => ({ repeat: n, body: ['rover_forward'] });
 const F = 'rover_forward', L = 'rover_left', R = 'rover_right', D = 'rover_drop', G = 'rover_flag';
 const mission = (id: string) => m1l3Missions.find(m => m.id === id)!;
 
 describe('Mars M1L3 missions', () => {
-  const answers: Record<string, string[]> = {
+  const answers: Record<string, RoverStarter[]> = {
     'arrange-north': [G, F, F, R, F, F, F, D],
-    'plan-two-turns': [G, F, L, F, R, F, D],
-    'plan-long': [G, F, F, F, F, L, F, F, L, F, D],
-    'plan-fix': [G, F, L, F, F, D],
-    'build-plan': [G, F, F, L, F, R, F, L, F, D],
+    'plan-two-turns': [G, repeat(3), L, repeat(3), L, repeat(3), D],
+    'plan-long': [G, repeat(5), L, repeat(2), L, repeat(5), R, repeat(2), R, repeat(5), D],
+    'plan-fix': [G, F, L, F, F, F, R, F, F, F, R, F, D],
+    'build-plan': [G, F, F, L, F, F, L, F, F, R, F, F, D],
   };
 
   it('every mission has a known answer within its block limit', () => {
@@ -48,7 +45,7 @@ describe('Mars M1L3 missions', () => {
   it('planTurns counts each change of direction once', () => {
     expect(planTurns([[0, 0], [1, 0], [2, 0], [3, 0]])).toBe(0);
     expect(planTurns(mission('plan-two-turns').route as Cell[])).toBe(2);
-    expect(planTurns(mission('plan-long').route as Cell[])).toBe(2);
+    expect(planTurns(mission('plan-long').route as Cell[])).toBe(4);
     expect(planTurns(mission('arrange-north').route as Cell[])).toBe(1);
   });
 
@@ -62,7 +59,7 @@ describe('Mars M1L3 missions', () => {
 
   it('the fix starter turns too late and is off the path', () => {
     const m = mission('plan-fix');
-    const run = runRover(program(m.starter as string[]), m.map, m.maxBlocks);
+    const run = runRover(program(m.starter), m.map, m.maxBlocks);
     expect(run).toMatchObject({ passed: false, miss: 'off-path' });
     expect(run.steps.at(-1)!.did).toBe('bump');
     expect(runRoute(runRover(program(answers['plan-fix']!), m.map, m.maxBlocks))).toEqual(m.route);

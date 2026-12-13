@@ -21,10 +21,10 @@ const mission = (id: string) => m1l2Missions.find(m => m.id === id)!;
 describe('Mars M1L2 missions', () => {
   const answers: Record<string, Step[]> = {
     'repeat-straight': [G, rep(5), D],
-    'repeat-turn': [G, rep(4), L, rep(2), D],
-    'repeat-count': [G, rep(3), R, rep(2), D],
-    'repeat-fix': [G, rep(4), D],
-    'build-loops': [G, rep(2), R, F, L, rep(2), D],
+    'repeat-turn': [G, rep(4), L, rep(3), D],
+    'repeat-count': [G, rep(4), R, rep(2), R, rep(4), D],
+    'repeat-fix': [G, rep(3, [F, F, L, F, R]), D],
+    'build-loops': [G, rep(3), R, rep(2), R, rep(3), L, F, D],
   };
 
   it('every mission has a known answer within its block limit', () => {
@@ -47,16 +47,16 @@ describe('Mars M1L2 missions', () => {
     expect(run.steps.filter(s => s.did === 'forward')).toHaveLength(5);
   });
 
-  it('two repeats with different counts each mark their own laps', () => {
+  it('three repeats with different counts each mark their own laps', () => {
     const m = mission('repeat-count');
-    const run = runRover(program([G, rep(3), R, rep(2), D]), m.map, m.maxBlocks);
-    expect(run).toMatchObject({ passed: true, end: [3, -2] });
-    expect(laps(run).map(s => `${s.lap}/${s.laps}`)).toEqual(['1/3', '2/3', '3/3', '1/2', '2/2']);
+    const run = runRover(program([G, rep(4), R, rep(2), R, rep(4), D]), m.map, m.maxBlocks);
+    expect(run).toMatchObject({ passed: true, end: [0, -2] });
+    expect(laps(run).map(s => `${s.lap}/${s.laps}`)).toEqual(['1/4', '2/4', '3/4', '4/4', '1/2', '2/2', '1/4', '2/4', '3/4', '4/4']);
   });
 
   it('a wrong count misses by name', () => {
     const m = mission('repeat-count');
-    expect(runRover(program([G, rep(3), R, rep(1)]), m.map).miss).toBe('not-at-dock');
+    expect(runRover(program([G, rep(4), R, rep(1)]), m.map).miss).toBe('not-at-dock');
     const road = mission('repeat-straight');
     expect(runRover(program([G, rep(3)]), road.map).miss).toBe('not-at-dock');
     expect(runRover(program([G, rep(9), D]), road.map).miss).toBe('off-path');
@@ -93,8 +93,8 @@ describe('Mars M1L2 missions', () => {
 
   it('the build finale takes either dock', () => {
     const m = mission('build-loops');
-    expect(runRover(program([G, rep(2), R, F, L, rep(2), D]), m.map)).toMatchObject({ passed: true, end: [4, -1] });
-    expect(runRover(program([G, rep(2), L, F, R, F, L, F, D]), m.map)).toMatchObject({ passed: true, end: [3, 2] });
+    expect(runRover(program([G, rep(3), R, rep(2), R, rep(3), L, F, D]), m.map)).toMatchObject({ passed: true, end: [0, -3] });
+    expect(runRover(program([G, rep(3), L, rep(2), R, rep(3), R, F, D]), m.map)).toMatchObject({ passed: true, end: [6, 1] });
   });
 
   it('a starter with a repeat block loads as saved Blockly JSON', () => {

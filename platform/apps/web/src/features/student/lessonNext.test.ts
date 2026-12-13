@@ -263,7 +263,7 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   });
   it('a first finish stamps doneAt and refreshes the map in the background; a repeat pass does neither, but a clean retry refreshes the map (P2 #3, P3 #4)', () => {
     expect(complete).toContain('const user=auth.session?.user.id; const first=!response.alreadyCompleted;');
-    expect(complete).toContain('if(mounted.current){if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));if(finishInResult)setSpoken(awardSpoken(response,t,auth.profile?.display_name));}setAward(response);}');
+    expect(complete).toContain('if(mounted.current){if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));setSpoken(awardSpoken(response,t,auth.profile?.display_name));}setAward(response);}');
     expect(complete).toContain('if(first||clean)void queries.invalidateQueries({queryKey:courseMapKey(user)});');
     expect(complete.match(/invalidateQueries\(\{queryKey:courseMapKey/g)).toHaveLength(1);
     expect(page).not.toContain("queryKey:['student-lessons'");
@@ -274,7 +274,7 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
     expect(page, 'no query uses that key').not.toContain("['student-summary'");
     expect(complete).not.toMatch(/await queries/);
   });
-  it('the cached lesson is marked completed through completedInCache (tested above), so coming straight back shows the finished bar at once', () => {
+  it('the cached lesson is marked completed through completedInCache (tested above), so coming straight back knows the completion at once', () => {
     expect(complete).toContain("queries.setQueryData(['lesson',user,saved.id],(old:SavedState|null|undefined)=>completedInCache(old,evidence,saved.content_version));");
   });
   it('the step comes from finishStep (courseMapModel.test.ts), in the picked class, whose links all keep it', () => {
@@ -282,12 +282,12 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
     // Back goes to the lesson's own topic list (backLink, courseMapModel.test.ts), from the map already in the cache.
     expect(page).toContain("<Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })}><ArrowLeft size={18} strokeWidth={2.25}/>{t.myLessons}</Link>");
   });
-  it('the "You did it" card after a finish, once: under the passed result of a player that shows finishSlot (POSN), else at the top; the state for a lesson finished before', () => {
-    expect(page).toContain('const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} collapsed={folded} next={next} classId={classId} topic={topic} locale={auth.locale}/> : undefined;');
-    expect(page).toContain('{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId} topic={topic} locale={auth.locale}/>}');
-    expect(page).toContain('finishSlot={finishInResult ? celebration : undefined}');
-    expect(page).toContain('Player={player.data.Player} finishInResult={!!player.data.finishInResult}/>');
-    expect(page.match(/<LessonCelebration /g), 'one card element, placed in one of the two spots').toHaveLength(1);
+  it('keeps awards in the result only and never inserts a completion row on replay', () => {
+    expect(page).not.toContain('<LessonFinished');
+    expect(page).toContain('const celebration = finishInResult && award ? <LessonCelebration');
+    expect(page).toContain('finishSlot={celebration}');
+    expect(page).not.toContain('&& celebration');
+    expect(page.match(/<LessonCelebration /g)).toHaveLength(1);
   });
   it('POSN shows finishSlot under its score and says so (finishInResult); Luau does not', () => {
     expect(readFileSync(new URL('./players/trace.tsx', import.meta.url), 'utf8')).toContain('Player: TracePlayer, finishInResult: true };');
@@ -299,19 +299,14 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   // The 12:23 re-review: POSN's card is no live region (P3 5), so its first award is said once, by a hidden status that
   // never remounts. Only a first finish fills it (a repeat pass or Practise again leaves it as it is, so nothing is read
   // twice); awardSpoken's words are tested in celebration.test.ts.
-  it('POSN: one hidden status, always there, filled once by the first award; Luau has its live card instead', () => {
+  it('one hidden status, always there, filled once by the first award', () => {
     expect(page).toContain("const [spoken, setSpoken] = useState('');");
     expect(page.match(/setSpoken\(/g), 'one place fills it').toHaveLength(1);
-    expect(complete).toContain('if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));if(finishInResult)setSpoken(awardSpoken(response,t,auth.profile?.display_name));}');
-    expect(page).toContain('{topbar && (slim || saved.kind === \'trace\') ? createPortal(header, topbar) : header}{burst}{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ?');
+    expect(complete).toContain('if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));setSpoken(awardSpoken(response,t,auth.profile?.display_name));}');
+    expect(page).toContain('{topbar && (slim || saved.kind === \'trace\') ? createPortal(header, topbar) : header}{burst}<p className="lesson-sr-only" role="status">{spoken}</p><Player');
     expect(page.match(/role="status"/g), 'the save notice and this status').toHaveLength(2);
     const css = readFileSync(new URL('./student.css', import.meta.url), 'utf8');
     expect(css).toContain('.lesson-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');
-  });
-  it('the compact card folds at the learner’s next run after it showed, never inside POSN’s result (Relief’s 12:23 P3 8)', () => {
-    expect(page).toContain('const [folded, setFolded] = useState(false);');
-    expect(page.replace(/\r\n/g, '\n')).toContain('const recordRun = async (evidence:Evidence) => {\n    if(award&&!finishInResult)setFolded(true);');
-    expect(page.match(/setFolded\(/g)).toHaveLength(1);
   });
   it('the browser review checks the card that exists, not a class nothing renders (Relief’s 12:23 item 4)', () => {
     const review = readFileSync(new URL('../../../../../tests/review/lesson-next.review.ts', import.meta.url), 'utf8');

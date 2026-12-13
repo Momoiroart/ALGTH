@@ -14,6 +14,7 @@ const fields = /* glsl */ `
   varying vec3 vMarsPosition;
   uniform vec4 marsLamp, marsDocks, marsBeacons, marsCharge;
   uniform vec4 marsPulse;
+  uniform vec2 marsThird;
   float marsNearest(vec2 p, vec4 pair) {
     vec2 a = p - pair.xy, b = p - pair.zw;
     return min(dot(a,a), dot(b,b));
@@ -28,7 +29,7 @@ const lighting = /* glsl */ `
   vec2 marsP = vMarsPosition.xz;
   vec2 relLamp = marsP - marsLamp.xy;
   float dock2 = marsNearest(marsP, marsDocks);
-  float beacon2 = marsNearest(marsP, marsBeacons);
+  float beacon2 = min(marsNearest(marsP, marsBeacons), dot(marsP - marsThird, marsP - marsThird));
   #ifdef MARS_PANEL
     // Repeat powers the existing path panels. A fine cyan grid breathes with the dock.
     if (marsPulse.w > 0.0 && marsUp > .85) {
@@ -124,10 +125,11 @@ const particleFragment = /* glsl */ `
 `;
 
 export function createMarsLighting(tile: number) {
+  const third = new THREE.Vector2(100, 100);
   const lamp = new THREE.Vector4(), docks = new THREE.Vector4(), beacons = new THREE.Vector4();
   const charge = new THREE.Vector4(), pulse = new THREE.Vector4();
   const uniforms = {
-    marsLamp: { value: lamp }, marsDocks: { value: docks }, marsBeacons: { value: beacons },
+    marsLamp: { value: lamp }, marsDocks: { value: docks }, marsBeacons: { value: beacons }, marsThird: { value: third },
     marsCharge: { value: charge }, marsPulse: { value: pulse },
   };
   const shade: THREE.Material['onBeforeCompile'] = shader => {
@@ -167,12 +169,14 @@ export function createMarsLighting(tile: number) {
   let cursor = 0, wakeTime = 0, waveAge = Infinity;
 
   function pair(out: THREE.Vector4, cells: readonly Cell[]) {
-    // M1 has at most two docks and two beacons. A missing source stays well outside the play area.
+    // The first two sources share a vec4. A missing source stays well outside the play area.
     const [a,b] = cells;
     out.set(a ? a[0]*tile : 100, a ? -a[1]*tile : 100, b ? b[0]*tile : 100, b ? -b[1]*tile : 100);
   }
   function reset(map: RoverMap) {
     pair(docks, map.docks); pair(beacons, map.beacons ?? []);
+    const last = map.beacons?.[2];
+    third.set(last ? last[0] * tile : 100, last ? -last[1] * tile : 100);
     waveAge = Infinity; charge.set(100,100,0,0); pulse.set(.5,0,0,0);
     clock.value = cursor = wakeTime = 0;
     for (let i = MOTES; i < COUNT; i++) flight.setW(i, -10);

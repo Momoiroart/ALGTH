@@ -2,6 +2,10 @@
 export const journeyCopy = {
   th: {
     road: 'เส้นทางสอบหลวง', set: 'ชุดที่', start: 'เริ่มสอบทันที', skip: 'ข้าม',
+    warmup: 'ลองฝึกก่อน', resume: 'ทำข้อสอบต่อ', summary: 'ตรวจทานคำตอบ', result: 'ดูผลสอบ',
+    resumeNote: 'กลับไปทำต่อจากจุดเดิม ข้อที่ยืนยันแล้วจะยังล็อกอยู่',
+    summaryNote: 'เปิดหน้าสรุปเพื่อตรวจทานคำตอบของรอบนี้',
+    resultNote: 'ส่งชุดนี้แล้ว กลับไปดูผลและทบทวนได้เลย',
     welcome: 'จุดโคมบนยอดเมฆ', routes: 'เลือกเส้นทางไปชุดแรก หรือซ้อมกับชุดนี้',
     here: 'ฝึกก่อนเข้า', first: 'ไปยังด่านแรก', gate: 'ลานศิลาบรรลุเซียน',
     goal: (n: number) => 'เลือกแล้วกดยืนยัน มาจุดโคมให้ครบ ' + n + ' ดวงกันนะ',
@@ -32,6 +36,10 @@ export const journeyCopy = {
   },
   en: {
     road: 'The Scholar’s Road', set: 'Set', start: 'Start test now', skip: 'Skip',
+    warmup: 'Warm up', resume: 'Resume test', summary: 'Review answers', result: 'View results',
+    resumeNote: 'Pick up where you left off. Confirmed answers stay locked.',
+    summaryNote: 'Open the summary to review your answers for this round.',
+    resultNote: 'You’ve submitted this test. You can review your results now.',
     welcome: 'Light the cloud peaks', routes: 'Pick a path to its first set, or warm up here.',
     here: 'Practise before', first: 'Find the first gate', gate: 'Cloud-Peak Trial',
     goal: (n: number) => 'Choose, then confirm. Let’s light all ' + n + ' lanterns!',

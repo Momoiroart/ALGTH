@@ -1,6 +1,7 @@
 // Mars Academy M1 L01 "Linear algorithm" (source plan: Visual Programming M1 L01; design note CP0, Owner #11777 Mars =
 // recommend: missions then "build your own", progress form C). Four graded missions on path tiles, then a build mission
 // with two docks where any route counts. Every mission is proved finishable within its block limit (m1l1.test.ts).
+import { road, trail } from './trail.ts';
 import type { Cell, RoverBlock, RoverMap, RoverStarter } from '../blocks/rover.ts';
 import { m1l2Missions, type MarsM1L2Slug } from './m1l2.ts';
 import { m1l3Missions, type MarsM1L3Slug } from './m1l3.ts';
@@ -48,28 +49,28 @@ export const m1l1Missions: readonly MarsMission[] = [
     },
   },
   {
-    id: 'zigzag', maxBlocks: 12, starter: ['rover_flag'], palette: ALL, firstTime: [],
-    map: { tiles: [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]], start: [0, 0], facing: 'e', docks: [[3, 2]] },
+    id: 'zigzag', maxBlocks: 14, starter: ['rover_flag'], palette: ALL, firstTime: [],
+    map: road(trail([2,0],[2,2],[4,2],[4,3],[5,3])),
     copy: {
-      en: { title: 'Mission 3 of 4 · Zigzag', goal: 'Left, right, left: plan every turn before you run', coach: 'Point at each tile and say the block it needs, one by one.' },
-      th: { title: 'ภารกิจ 3 จาก 4 · ซิกแซก', goal: 'ซ้าย ขวา ซ้าย วางแผนทุกการเลี้ยวก่อนกดเริ่ม', coach: 'ชี้ทีละช่อง แล้วบอกว่าช่องนั้นต้องใช้บล็อกอะไร' },
+      en: { title: 'Mission 3 of 4 · Zigzag', goal: 'Climb the steps around the rocks and deliver the battery.', coach: 'Count each straight stretch. Turn left to climb and right to face east again.' },
+      th: { title: 'ภารกิจ 3 จาก 4 · ซิกแซก', goal: 'เดินตามทางขั้นบันไดอ้อมก้อนหิน แล้วส่งแบตเตอรี่', coach: 'นับช่องทีละช่วง เลี้ยวซ้ายเพื่อขึ้น แล้วเลี้ยวขวาเพื่อหันไปทางตะวันออก' },
     },
   },
   {
-    id: 'fix', maxBlocks: 8, palette: ALL, firstTime: ['mars.fix-bug'],
-    starter: ['rover_flag', 'rover_forward', 'rover_forward', 'rover_right', 'rover_forward', 'rover_drop'],
-    map: { tiles: [...row(0, 2), [2, 1]], start: [0, 0], facing: 'e', docks: [[2, 2]] },
+    id: 'fix', maxBlocks: 10, palette: ALL, firstTime: ['mars.fix-bug'],
+    starter: ['rover_flag', 'rover_forward', 'rover_forward', 'rover_right', 'rover_forward', 'rover_forward', 'rover_left', 'rover_forward', 'rover_forward', 'rover_drop'],
+    map: road(trail([2,0],[2,2],[0,2])),
     copy: {
-      en: { title: 'Mission 4 of 4 · Fix the bug', goal: 'This program has a mistake. Run it, find the wrong block, fix it', coach: 'Run it first and watch where the Rover stops.' },
-      th: { title: 'ภารกิจ 4 จาก 4 · แก้บั๊ก', goal: 'โปรแกรมนี้มีจุดผิด กดเริ่ม ดูว่าผิดที่บล็อกไหน แล้วแก้', coach: 'กดเริ่มก่อน แล้วดูว่า Rover หยุดตรงไหน' },
+      en: { title: 'Mission 4 of 4 · Fix the bug', goal: 'The rover misses the bend. Find the wrong turn and fix it.', coach: 'Trace the U. Both corners turn the same way.' },
+      th: { title: 'ภารกิจ 4 จาก 4 · แก้บั๊ก', goal: 'รถเลี้ยวพลาด ลองรันแล้วแก้ทิศที่ผิด', coach: 'ลากนิ้วตามทางรูปตัวยู ทั้งสองมุมเลี้ยวทางเดียวกัน' },
     },
   },
   {
-    id: 'build', build: true, maxBlocks: 10, starter: ['rover_flag'], palette: ALL, firstTime: [],
-    map: { tiles: [...row(0, 2), [2, 1], [2, -1], [3, 1], [3, -1]], start: [0, 0], facing: 'e', docks: [[3, 2], [4, -1]] },
+    id: 'build', build: true, maxBlocks: 13, starter: ['rover_flag'], palette: ALL, firstTime: [],
+    map: road(trail([2,0],[2,2],[4,2]), trail([2,0],[2,-2],[5,-2],[5,-1])),
     copy: {
-      en: { title: 'Build your own · Pick a dock', goal: 'Two docks need power. Choose one and write your own route', coach: 'Any route works if the battery ends on a dock.' },
-      th: { title: 'สร้างเอง · เลือกแท่นเอง', goal: 'มีแท่นชาร์จสองแท่น เลือกหนึ่งแท่น แล้วเขียนเส้นทางของตัวเอง', coach: 'เส้นทางไหนก็ได้ ขอแค่แบตเตอรี่ไปจบที่แท่น' },
+      en: { title: 'Build your own · Pick a dock', goal: 'Choose one dock at the fork. Stay on the tiles and deliver the battery.', coach: 'At the fork, the upper road has two bends. The lower one has three.' },
+      th: { title: 'สร้างเอง · เลือกแท่นเอง', goal: 'เลือกแท่นหนึ่งแห่งที่ทางแยก ขับตามแผ่นทางแล้ววางแบตเตอรี่', coach: 'ถึงทางแยกแล้วเลือกทางบนที่เลี้ยวสองครั้ง หรือทางล่างที่เลี้ยวสามครั้ง' },
     },
   },
 ];

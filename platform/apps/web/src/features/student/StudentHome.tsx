@@ -30,6 +30,7 @@ import { HkicoExpedition } from './expedition/HkicoExpedition';
 import { LessonAtlas } from './atlas/LessonAtlas';
 import { deriveRank } from './scholarsRoad/cultivation/rank';
 import { ExpandedAtlas } from './atlas/ExpandedAtlas';
+import { SUPPLIED_SCRATCH_COURSE } from '@algorithmics/posn/catalog';
 import { expansionFor, marsStops, paperStops } from './atlas/expansion';
 import { atlasFor } from './atlas/atlasWorlds';
 import { QuestPicker } from './quest/QuestPicker';
@@ -93,8 +94,10 @@ function CourseMapView() {
   // The official nine-paper course uses the same picker shell, including old unit and 3D links.
   // Other desert courses retain their own enrollment-specific journeys.
   const expansion = course && expansionFor(course, activeModule);
-  const desert = !!course && isDesertCourse(course.slug) && expansion !== 'hkico';
-  const quest = !!course && !desert && (expansion === 'hkico' || params.get('view') !== '3d');
+  // Only route class lanterns through the painted map when the learner has that map.
+  const lanterns = course?.slug === SUPPLIED_SCRATCH_COURSE && paperStops(map.lessons).length > 0;
+  const desert = !!course && isDesertCourse(course.slug) && expansion !== 'hkico' && !lanterns;
+  const quest = !!course && !desert && (expansion === 'hkico' || lanterns || params.get('view') !== '3d');
   const pickQuestClass = (id: string) => setParams(current => withQuestClass(map, current, id));
   const unitView = !!activeModule && !desert && !quest;
   const classPicker = map.classes.length > 1 && <aside className="course-map-side">
@@ -111,7 +114,8 @@ function CourseMapView() {
     // Official papers are organization-scoped across three modules. Mars follows the selected class.
     const stops = expansion === 'hkico' ? paperStops(map.lessons) : marsStops(lessons);
     const rank = expansion === 'hkico' && auth.session ? deriveRank(auth.session.user.id, map.lessons) : undefined;
-    return <ExpandedAtlas rank={rank} world={expansion} stops={stops} classId={classId} locale={auth.locale} t={t}
+    const special = expansion === 'hkico' && map.courses.find(item => item.slug === SUPPLIED_SCRATCH_COURSE);
+    return <ExpandedAtlas suppliedCourseId={special ? special.id : undefined} rank={rank} world={expansion} stops={stops} classId={classId} locale={auth.locale} t={t}
       calm={prefs.lite || prefs.reducedMotion || isCalm()} kind={playerKind(map, course.id)}/>;
   }
   const atlas = course && params.get('view') === 'atlas' && activeModule && atlasFor(course.slug, lessons);

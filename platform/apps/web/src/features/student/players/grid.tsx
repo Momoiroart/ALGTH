@@ -542,7 +542,7 @@ function GridPlayer({ slug, locale, topSlot, initialCode, initialAttempts = 0, i
     if (cursor < 0 || state.won) return;
     const previous = program[cursor - 1]?.tap;
     const delay = cursor === 0 ? 100 : isCalm() ? 270
-      : previous === 'torch' ? actionCommitAt('torch', false) + 530
+      : previous === 'torch' ? actionCommitAt('torch', false) + 950 // 900 ms retreat + one capped frame to clear the tile.
       : previous === 'light' ? 970 : 430;
     const timer = setTimeout(() => {
       const step = program[cursor];

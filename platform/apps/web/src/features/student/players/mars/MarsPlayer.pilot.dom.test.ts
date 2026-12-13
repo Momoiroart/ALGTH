@@ -52,7 +52,7 @@ const answers: Record<string, string[]> = {
   turn: ['rover_flag', 'rover_forward', 'rover_forward', 'rover_forward', 'rover_left', 'rover_forward', 'rover_forward', 'rover_drop'],
   zigzag: ['rover_flag', 'rover_forward', 'rover_left', 'rover_forward', 'rover_right', 'rover_forward', 'rover_left', 'rover_forward', 'rover_right', 'rover_forward', 'rover_drop'],
   fix: ['rover_flag', 'rover_forward', 'rover_forward', 'rover_left', 'rover_forward', 'rover_forward', 'rover_drop'],
-  build: ['rover_flag', 'rover_forward', 'rover_forward', 'rover_left', 'rover_forward', 'rover_right', 'rover_forward', 'rover_left', 'rover_forward', 'rover_drop'],
+  build: ['rover_flag', 'rover_forward', 'rover_forward', 'rover_left', 'rover_forward', 'rover_forward', 'rover_right', 'rover_forward', 'rover_forward', 'rover_drop'],
 };
 
 let phone = true;
@@ -166,7 +166,7 @@ it('Lite still before the run: dock and Rover tags on their tiles, status "tile 
   const phone = host.querySelector('.mars-still-phone')!;
   expect(phone.querySelector('.mars-still-tag[data-kind=dock]')?.textContent).toBe('แท่นชาร์จ');
   expect(phone.querySelector('.mars-still-tag[data-kind=rover]')?.textContent).toBe('Rover');
-  expect(host.querySelector('.mars-where')?.textContent).toBe('Rover อยู่ที่ช่อง 1 จาก 4');
+  expect(host.querySelector('.mars-where')?.textContent).toBe('Rover อยู่ที่ช่อง 1 จาก 5');
   const css = marsCss();
   const phoneCss = css.slice(css.indexOf('@media (max-width: 720px) {\n  .mars-still-wide'));
   expect(phoneCss).toMatch(/\.mars-board-still \.mars-still-phone \{[^}]*width: max\(100cqw/);

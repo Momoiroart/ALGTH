@@ -4,6 +4,7 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { PyStepsPlayer } from '../PyStepsPlayer.tsx';
+import { restrictedPapers, type RestrictedPaper } from '../catalog.ts';
 import { syntheticMediaLesson, syntheticMedia } from '../synthetic-media.test-fixture.ts';
 import type { TestMarking, TestState, PyStepsLesson } from '../pysteps/types.ts';
 import { runPython, type RunResult } from '../pycode/runtime/client.ts';
@@ -37,15 +38,20 @@ const run: RunResult = {
   steps: [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { word: 'lotus' }, out: '' },
     { line: 0, vars: { word: 'lotus' }, out: 'LOTUS\n' }],
 };
-const mount = async (changes: Partial<TestState> = {}, locale: 'th' | 'en' = 'en') => {
+const mount = async (changes: Partial<TestState> = {}, locale: 'th' | 'en' = 'en',
+  entry?: { paper: RestrictedPaper; seen?: boolean; at?: string }) => {
   const state = { round: 1, questions: 3, total: 3, finished: false, unmarked: [], answers: [], best: null, score: null, ...changes };
   const marking: TestMarking = { state, reload: vi.fn(async () => state), check: vi.fn(async (step,choice) =>
     ({ round: 1, step, choice, correct: state.unmarked.includes(step) ? null : false })),
     finish: vi.fn(async () => ({...state, finished: true, score: 0})), restart: vi.fn(async () => state) };
   const onProgress = vi.fn();
+  const paper = entry?.paper;
+  const journey = entry && { seen: () => !!entry.seen, mark: vi.fn(), firstStop: () => null };
   await act(async () => {
-    root.render(<PyStepsPlayer lesson={lesson} marking={marking} locale={locale} onProgress={onProgress}
-      examRoom={{ set: 4, map: <a href="/learn/hkico-road">Map</a>, languagePicker: null, pausedNote: 'Not scored' }}/>);
+    root.render(<PyStepsPlayer lesson={paper ? { ...lesson, id: paper.slug, language: paper.language } : lesson}
+      initialCode={entry?.at && JSON.stringify({ v: 2, answers: {}, at: entry.at })}
+      marking={marking} locale={locale} onProgress={onProgress}
+      examRoom={{ journey, set: paper?.set ?? 4, map: <a href="/learn/courses?view=atlas">Map</a>, languagePicker: null, pausedNote: 'Not scored' }}/>);
     await vi.dynamicImportSettled();
   });
   await act(async () => { await vi.dynamicImportSettled(); });
@@ -65,6 +71,49 @@ afterEach(() => {
   act(() => root.unmount());
   host.remove();
   vi.unstubAllGlobals();
+});
+
+it.each(restrictedPapers)('waits for explicit entry to $slug even after the entrance animation', async paper => {
+  const { marking } = await mount(paper.marked ? {} : { total: 0, unmarked: [1, 2, 3] }, 'en', { paper, seen: true });
+  expect(select('.hk-sage img').getAttribute('data-companion')).toBe('sage-guide-lg');
+  expect(select('[data-scene=gate] h1').textContent).toContain('Set ' + paper.set);
+  expect(document.querySelector('[data-testid=exam-room]')).toBeNull();
+  expect(marking.check).not.toHaveBeenCalled();
+  await hit('.hk-gate .hk-go');
+  await act(async () => { await vi.dynamicImportSettled(); });
+  expect(select('[data-testid=exam-room] h1')).toBe(document.activeElement);
+});
+
+it('never advances on a timer, and a first visit can rehearse without entering the paper', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    await mount({}, 'th', { paper: restrictedPapers[0] });
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(select('[data-scene=gate] .hk-go').textContent).toBe('เริ่มสอบทันที');
+    await hit('.hk-warmup');
+    await hit('[data-scene=course] .hk-go');
+    await hit('[data-scene=sample-lock] .hk-coach button');
+    expect(select('[data-scene=gate] .hk-go').textContent).toBe('เริ่มสอบทันที');
+    expect(document.querySelector('[data-testid=exam-room]')).toBeNull();
+  } finally { vi.useRealTimers(); }
+});
+
+it('keeps the saved question and locked answers behind a resume action', async () => {
+  const { marking } = await mount({ answers: [{ step: 2, choice: 'b', correct: false }] }, 'en',
+    { paper: restrictedPapers[1], at: lesson.steps[1].id });
+  expect(select('.hk-gate .hk-go').textContent).toBe('Resume test');
+  await hit('.hk-gate .hk-go');
+  expect(select<HTMLInputElement>('[data-testid=choice-b]').checked).toBe(true);
+  expect(marking.restart).not.toHaveBeenCalled();
+});
+
+it('opens an existing result through the gate without restarting or submitting', async () => {
+  const { marking } = await mount({ finished: true, score: 0 }, 'en', { paper: restrictedPapers[2] });
+  expect(select('.hk-gate .hk-go').textContent).toBe('View results');
+  await hit('.hk-gate .hk-go');
+  expect(select('[data-testid=test-result]')).toBeTruthy();
+  expect(marking.restart).not.toHaveBeenCalled();
+  expect(marking.finish).not.toHaveBeenCalled();
 });
 
 it('uses a static panorama in Lite and retains the draft, source and controls', async () => {

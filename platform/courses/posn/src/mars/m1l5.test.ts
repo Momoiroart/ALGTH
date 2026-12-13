@@ -5,7 +5,7 @@ import { activateSign, assessShow, defineExhibits, openProject, runShow, starter
 import { starterBlocks } from '../blocks/rover.ts';
 
 const build = (times = 2, a = 'solar', b = 'light') => {
-  const blocks = starterBlocks(['rover_flag', { repeat: times, body: ['rover_forward'] }, 'rover_drop']);
+  const blocks = starterBlocks(['rover_flag', { repeat: times, body: ['rover_forward','rover_forward','rover_left','rover_forward','rover_right'] }, 'rover_drop']);
   for (const [index, message] of [a, b].entries()) blocks.blocks.blocks.push({
     type: 'rover_exhibit', fields: { SPOT: index ? 'B' : 'A' },
     next: { block: { type: 'rover_say', fields: { MESSAGE: message } } },
@@ -59,7 +59,7 @@ describe('one open Mars exhibition', () => {
   it('rejects early drops, missing or empty loops and detached blocks', () => {
     expect(runShow(build(1)).run.passed).toBe(false);
     expect(runShow(build(3)).run.passed).toBe(false);
-    const straight = starterBlocks(['rover_flag','rover_forward','rover_forward','rover_drop']);
+    const straight = starterBlocks(['rover_flag','rover_forward','rover_forward','rover_left','rover_forward','rover_right','rover_forward','rover_forward','rover_left','rover_forward','rover_drop']);
     straight.blocks.blocks.push(...starterBlocks([{repeat:2,body:['rover_forward']}]).blocks.blocks);
     expect(runShow(straight)).toMatchObject({loop:false,run:{passed:true}});
     expect(runShow(starterBlocks(['rover_flag',{repeat:2,body:[]},'rover_forward','rover_forward','rover_drop'])).loop).toBe(false);

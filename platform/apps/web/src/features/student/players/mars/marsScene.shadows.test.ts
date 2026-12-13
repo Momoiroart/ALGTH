@@ -13,7 +13,8 @@ vi.mock('three', async original => ({
     dispose() {}
   },
 }));
-vi.mock('@algorithmics/stage3d', () => ({
+vi.mock('@algorithmics/stage3d', async original => ({
+  ...await original<typeof import('@algorithmics/stage3d')>(),
   createRenderLoop: ({ draw }: { draw: () => void }) => ({ wake: draw, dispose() {} }),
 }));
 

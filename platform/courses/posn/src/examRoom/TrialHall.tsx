@@ -20,7 +20,9 @@ type Report = {
   review: (index: number) => void; submit: () => Promise<void>; restart: () => Promise<void>;
 };
 
-export default function TrialHall(props: Hall & ({ enter: () => void } | { report: Report })) {
+type Entry = { destination: 'start' | 'resume' | 'summary' | 'result'; enter: () => void };
+
+export default function TrialHall(props: Hall & (Entry | { report: Report })) {
   const { config, locale, language } = props;
   const t = journeyCopy[locale];
   const title = subjects[language] + ' · ' + t.set + ' ' + config.set;
@@ -39,31 +41,22 @@ export default function TrialHall(props: Hall & ({ enter: () => void } | { repor
   </div>;
 }
 
-function Arrival({ journey, locale, language, questions, title, paused, enter }: Hall & { title: string; enter: () => void }) {
+function Arrival({ journey, locale, language, questions, title, paused, destination, enter }: Hall & Entry & { title: string }) {
   const t = journeyCopy[locale];
-  const [scene, setScene] = useState<'course' | 'sample-lock' | 'gate'>(() =>
-    !journey.seen('course') ? 'course' : !journey.seen('sample-lock') ? 'sample-lock' : 'gate');
+  const [scene, setScene] = useState<'course' | 'sample-lock' | 'gate'>('gate');
   const [route, setRoute] = useState(language);
   const heading = useRef<HTMLHeadingElement>(null);
-  const onEnter = useRef(enter);
-  onEnter.current = enter;
   const gate = scene === 'gate';
+  const action = { start: t.start, resume: t.resume, summary: t.summary, result: t.result }[destination];
+  const message = { start: t.goal(questions), resume: t.resumeNote, summary: t.summaryNote, result: t.resultNote }[destination];
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
     if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
-    if (scene !== 'gate') return;
-    const timer = window.setTimeout(() => onEnter.current(), 4000);
-    return () => window.clearTimeout(timer);
   }, [scene]);
-  function start() {
-    journey.mark('course');
-    journey.mark('sample-lock');
-    enter();
-  }
   function advance() {
     if (scene === 'gate') return;
     journey.mark(scene);
-    setScene(scene === 'course' && !journey.seen('sample-lock') ? 'sample-lock' : 'gate');
+    setScene(scene === 'course' ? 'sample-lock' : 'gate');
   }
   return <>
     <div key={scene} className="hk-clouds" aria-hidden="true">
@@ -77,9 +70,8 @@ function Arrival({ journey, locale, language, questions, title, paused, enter }:
       <h1 ref={heading} tabIndex={-1}>{gate ? title : scene === 'course' ? t.welcome : t.sample}</h1>
       {!gate && <strong>{title}</strong>}
       {paused && <p className="hk-ink-note">{t.held}</p>}
-      {!gate && <button type="button" onClick={start}>{t.start}</button>}
       {scene === 'course' && <>
-        <Coach locale={locale} onSkip={advance}>{t.routes}</Coach>
+        <Coach locale={locale} onSkip={() => setScene('gate')}>{t.routes}</Coach>
         <div className="hk-routes">
           {(Object.keys(subjects) as Subject[]).map(id =>
             <button type="button" key={id} aria-pressed={route === id} onClick={() => setRoute(id)}>{subjects[id]}</button>)}
@@ -89,9 +81,11 @@ function Arrival({ journey, locale, language, questions, title, paused, enter }:
       </>}
       {scene === 'sample-lock' && <Rehearsal locale={locale} next={advance}/>}
       {gate && <div className="hk-mission">
-        <div className="hk-speech"><strong>{t.gate}</strong><p>{t.goal(questions)}</p></div>
+        <div className="hk-speech"><strong>{t.gate}</strong><p>{message}</p></div>
       </div>}
-      {gate && <button type="button" className="hk-go" onClick={start}>{t.start}</button>}
+      {gate && <button type="button" className="hk-go" onClick={enter}>{action}</button>}
+      {gate && destination === 'start' && <button type="button" className="hk-warmup"
+        onClick={() => setScene(journey.seen('course') ? 'sample-lock' : 'course')}>{t.warmup}</button>}
     </section>
   </>;
 }

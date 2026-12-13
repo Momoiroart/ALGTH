@@ -1,7 +1,7 @@
 import { LearnerLink as Link } from './LearnerLink';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useParams, useSearchParams } from 'react-router';
+import { useLocation, useParams, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, ChevronLeft, ChevronRight, CloudCheck, Ellipsis, Lock, RotateCw } from 'lucide-react';
 import { IslandBadge, LessonTopBar, SaveState } from '@algorithmics/ui';
@@ -19,7 +19,7 @@ import { DataState } from './StudentHome';
 import { LessonLoading } from '@algorithmics/posn/loading';
 import { HKICO_LESSON, LessonMore, LessonWaiting } from './LessonOpening';
 import { useStudentCopy } from './copy';
-import { awardSpoken, LessonCelebration, LessonFinished, type Award } from './LessonCelebration';
+import { awardSpoken, LessonCelebration, type Award } from './LessonCelebration';
 import { backLink, courseMapKey, finishStep, restrictedClass, useCourseMap } from './courseMap';
 import { finishScope, freshMap, isArchivedKnightLesson, isMastered, lessonLink, moduleFinish, topBarNext } from './courseMapModel';
 import { LessonBurst, ModuleBurst } from './v2/Bursts';
@@ -31,7 +31,7 @@ type Progress = { draft_code: string; hints_used: number; answer_revealed: boole
 export type SavedState = { id: string; slug: string; kind: string; content_version: string; xp_reward?: number|null; progress: Progress|null; prediction: 'pass'|'more'|'unsure'|null; note: string };
 /**
  * The cached lesson once complete_lesson has answered: marked completed, so coming straight back to it shows the
- * finished bar at once (Relief 11:47 P3 #6), as changeNote keeps the note. A lesson cached without a progress row gets
+ * completed state at once (Relief 11:47 P3 #6), as changeNote keeps the note. A lesson cached without a progress row gets
  * one from the evidence; a revealed answer stays revealed. Nothing cached stays nothing.
  */
 export function completedInCache(old: SavedState|null|undefined, evidence: Evidence, contentVersion: string, now = new Date().toISOString()): SavedState|null|undefined {
@@ -210,14 +210,9 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
     return picked;
   });
   const [note, setNote] = useState(saved.note); const [saving, setSaving] = useState(false); const [error, setError] = useState(false); const [award, setAward] = useState<Award|null>(null);
-  // The star on the "You did it" card: finished without the answer shown, the course map's "mastered".
+  // The star in the result: finished without the answer shown, the course map's "mastered".
   const [mastered, setMastered] = useState(false);
-  // The compact card (Luau, at the top) folds to its head and next step at the learner's next run after it showed: its
-  // first view is over, and the fixed-height columns get their room back (Relief's 12:23 P3 8). A run, not an edit, so
-  // nothing moves under the learner's typing.
-  const [folded, setFolded] = useState(false);
-  // POSN's card (inside its result) is no live region, so its first award is said once in a hidden status here, which
-  // never remounts: Practise again does not read it again (the 12:23 re-review; awardSpoken).
+  // Announce the first award once, without inserting a row above the player.
   const [spoken, setSpoken] = useState('');
   // The next step after a finished lesson needs the course map, asked for only once the lesson is finished: on this
   // visit (doneAt: when complete_lesson answered a first finish) or before it (finishedAs). finishStep takes only a map
@@ -235,6 +230,8 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const paper = findRestrictedTest(saved.slug);
   const fullTest = !!paper;
   const map = useCourseMap({ enabled: !!award || !!finishedAs || !params.get('unit') || (fullTest && !picked) });
+  // The official exam URL and its requests stay class-free. Only restore the map filter on Back.
+  const atlasClass = useLocation().state?.atlasClass;
   const testClass = fullTest ? restrictedClass(picked, saved.id, map.data, map.isError && !map.isFetching) : picked;
   const { next, classId, topic } = finishStep(map, doneAt, picked, saved.id);
   const draftTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined); const noteTimer = useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
@@ -303,7 +300,6 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const retryPending = useRef(false);
   const saves: RetrySaves = { rpc, lessonId: saved.id, retryPending, cache: change => queries.setQueryData(['lesson',auth.session?.user.id,saved.id],change) };
   const recordRun = async (evidence:Evidence) => {
-    if(award&&!finishInResult)setFolded(true);
     // The run itself stores this code as the draft on the server.
     clearTimeout(draftTimer.current); pendingCode.current=null; if(pendingNote.current===null) setPending(false);
     await enqueue(async()=>{
@@ -328,7 +324,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
     // A repeat pass (alreadyCompleted) changes nothing on the map: the next step stays, and the map is not asked again.
     // After a first finish the map refreshes in the background; the player is not held for it (Relief 11:47 P2 #3, P3 #4).
     // A later pass (alreadyCompleted) turns the card into its quiet version: no XP, so it never seems to pay twice.
-    if(mounted.current){if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));if(finishInResult)setSpoken(awardSpoken(response,t,auth.profile?.display_name));}setAward(response);}
+    if(mounted.current){if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));setSpoken(awardSpoken(response,t,auth.profile?.display_name));}setAward(response);}
     if(first||clean)void queries.invalidateQueries({queryKey:courseMapKey(user)});
     // The XP and badges Home shows (useHighlights); the old 'student-summary' key had no query (Relief 15:03 P3 #5).
     void queries.invalidateQueries({queryKey:['student-highlights',user]});
@@ -351,8 +347,8 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
     : finishedModule && moduleTitle ? !moduleClosed && <ModuleBurst t={t} title={moduleTitle} total={finishedModule.total} stars={finishedModule.stars} next={next.kind === 'next' ? lessonLink(next.lesson.id, classId) : undefined} onClose={() => setModuleClosed(true)}/>
     // R2: POSN's player throws its own party paper on the last Right!, so only the other players keep the lesson burst.
     : finishInResult ? null : <LessonBurst key={doneAt} t={t}/>;
-  // The "You did it" card goes where the learner is after passing: under POSN's result (finishInResult), else at the top.
-  const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} collapsed={folded} next={next} classId={classId} topic={topic} locale={auth.locale}/> : undefined;
+  // The detailed award belongs in the result slot only. The scene keeps its full height on replay.
+  const celebration = finishInResult && award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} next={next} classId={classId} topic={topic} locale={auth.locale}/> : undefined;
   // Student v2 P1: back, title, a quiet save mark (its words shown only when not saved) and More holding sound and the tour.
   const quiet = look && !error;
   const saveNotice = <span className="save-notice" role="status" data-state={error ? 'error' : saving || pending ? 'saving' : 'saved'}>{quiet && <CloudCheck size={22} strokeWidth={2.25} aria-hidden="true"/>}<span className={quiet ? 'lesson-sr-only' : undefined}>{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span></span>;
@@ -381,7 +377,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
     ? <SlimLessonBar page={page} slot={steps} steps={stepsSlot} locale={auth.locale}
         label={t.lessonBar} title={title}
         shortTitle={shortTitle}
-        back={fullTest ? hkicoAtlasLink(testClass ?? '', saved.slug) : back}
+        back={fullTest ? hkicoAtlasLink(testClass || (typeof atlasClass === 'string' ? atlasClass : ''), saved.slug) : back}
         exit={fullTest ? (auth.locale === 'th' ? 'กลับแผนที่' : 'Back to map') : t.exitLesson}
         state={!contentReady ? null : error ? 'error' : saving || pending ? 'saving' : 'saved'}
         message={error ? t.notSavedShort : saving || pending ? t.saving : t.saved} retry={saveAgain}/>
@@ -395,5 +391,5 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
     : <header className="lesson-header"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })}><ArrowLeft size={18} strokeWidth={2.25}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1>{stepsSlot}<LessonSoundToggle/><TourHelp lesson/>{saveNotice}{saveAgain}</header>;
   // The Owner 30 Oct 20:23 (Relief 31 Oct 00:38 a): the retractable verdict tray goes on to the next lesson too, once this one is finished.
   const nextLesson = next.kind === 'next' ? <Link className="trace-btn py-tray-next py-tray-lesson" data-cue="select" to={lessonLink(next.lesson.id, classId, next.lesson)}>{t.nextLesson}<ChevronRight size={20} strokeWidth={2.25} aria-hidden="true"/></Link> : undefined;
-  return <div className="lesson-page" ref={page} data-tour-course={saved.kind}>{topbar && (slim || saved.kind === 'trace') ? createPortal(header, topbar) : header}{burst}{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId} topic={topic} locale={auth.locale}/>}<Player slug={saved.slug} restrictedContext={{ lessonId: saved.id, classId: testClass ?? '', pending: testClass === undefined }} backTo={back} onReady={setContentReady} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialCleanRetry={saved.progress?.clean_retry_at!=null} initialRetry={retryOpen(saved.progress)} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} points={saved.xp_reward ?? undefined} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={hint} onRun={recordRun} onCheckStep={(step,answer)=>enqueue(()=>rpc('check_lesson_step',{p_lesson_id:saved.id,p_step:step,p_answer:answer}))} onRevealStep={step=>enqueue(()=>rpc('reveal_lesson_step',{p_lesson_id:saved.id,p_step:step}))} onCaseInputs={step=>enqueue(()=>rpc('code_case_inputs',{p_lesson_id:saved.id,p_step:step})).then(cases=>(cases as {id:string;input:string}[]).map(each=>({id:each.id,input:each.input?each.input.split('\n'):[]})))} onCheckCases={(step,code,outputs)=>enqueue(()=>rpc('check_code_cases',{p_lesson_id:saved.id,p_step:step,p_code:code,p_outputs:outputs}))} onComplete={complete} onRetry={retry} finishSlot={finishInResult ? celebration : undefined} nextLesson={nextLesson} topSlot={steps}/></div>;
+  return <div className="lesson-page" ref={page} data-tour-course={saved.kind}>{topbar && (slim || saved.kind === 'trace') ? createPortal(header, topbar) : header}{burst}<p className="lesson-sr-only" role="status">{spoken}</p><Player slug={saved.slug} restrictedContext={{ lessonId: saved.id, classId: testClass ?? '', pending: testClass === undefined }} backTo={back} onReady={setContentReady} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialCleanRetry={saved.progress?.clean_retry_at!=null} initialRetry={retryOpen(saved.progress)} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} points={saved.xp_reward ?? undefined} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={hint} onRun={recordRun} onCheckStep={(step,answer)=>enqueue(()=>rpc('check_lesson_step',{p_lesson_id:saved.id,p_step:step,p_answer:answer}))} onRevealStep={step=>enqueue(()=>rpc('reveal_lesson_step',{p_lesson_id:saved.id,p_step:step}))} onCaseInputs={step=>enqueue(()=>rpc('code_case_inputs',{p_lesson_id:saved.id,p_step:step})).then(cases=>(cases as {id:string;input:string}[]).map(each=>({id:each.id,input:each.input?each.input.split('\n'):[]})))} onCheckCases={(step,code,outputs)=>enqueue(()=>rpc('check_code_cases',{p_lesson_id:saved.id,p_step:step,p_code:code,p_outputs:outputs}))} onComplete={complete} onRetry={retry} finishSlot={celebration} nextLesson={nextLesson} topSlot={steps}/></div>;
 }

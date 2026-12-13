@@ -262,6 +262,13 @@
   .hk-speech::after { transform: translate(2px,-5px); }
   .hk-room .hk-gate[data-scene=gate] .hk-go { min-width: 0; margin-inline: 12% 0; }
 }
+@media (max-width: 540px) {
+  .hk-gate[data-scene=gate] { padding-bottom: 32px; }
+  .hk-room .hk-gate[data-scene=gate] :is(.hk-go, .hk-warmup) {
+    margin: 26px 4px 0;
+    padding-inline: 8px;
+  }
+}
 @media (max-height: 630px) and (max-width: 899px) {
   .hk-gate[data-scene=gate] { padding-block: 14px; }
   .hk-gate .hk-mission { margin-top: 8px; }

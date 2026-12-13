@@ -9,6 +9,7 @@ import { FeatureIntro } from '../../intro/FeatureIntro';
 import type { Evidence, PlayerProps } from '../../players';
 import type { StageProps } from './MarsStage3D';
 import type { MarsFallback } from './marsScene';
+import { useMarsCamera } from './MarsCamera';
 import { MarsBoard } from './MarsBoard';
 import { marsCopy } from './copy';
 import { introduction, showWords } from './showpieceCopy';
@@ -33,13 +34,15 @@ export function ShowpiecePlayer(props: PlayerProps) {
   const [hint, setHint] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const narrow = useNarrowPalette();
-  const [fallback, setFallback] = useState<MarsFallback | null>(() => isCalm() ? 'calm' : null);
+  const { cameraView, button: cameraButton } = useMarsCamera(locale);
+  const [fallback, setFallback] = useState<MarsFallback | null>(() => isCalm() && typeof WebGL2RenderingContext === 'undefined' ? 'calm' : null);
   const [status, setStatus] = useState<'idle' | 'busy' | 'failed' | 'saved'>(initialCompleted ? 'saved' : 'idle');
   const attempts = useRef(props.initialAttempts ?? 0);
   const hints = useRef(props.initialHints ?? 0);
   const stage = useRef<StageProps['api']['current']>(null);
   const workspace = useRef<RoverWorkspaceHandle>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const lastRun = useRef<string | null>(null);
   const generation = useRef(0);
   const [sceneKey, setSceneKey] = useState(0);
   const dispatching = useRef(false);
@@ -63,7 +66,10 @@ export function ShowpiecePlayer(props: PlayerProps) {
     if (status === 'failed') setStatus('idle');
   }
   function update(next: ProjectDraft) {
-    if (dispatching.current) return;
+    // Blockly can deliver the last edit after Run. Keep the live result
+    // if the queued event describes exactly the program we just ran.
+    if (dispatching.current || lastRun.current === encode(next)) return;
+    lastRun.current = null;
     clearScene();
     if (next.story && next.story === story) setNotice('again');
     setDraft(next);
@@ -74,6 +80,7 @@ export function ShowpiecePlayer(props: PlayerProps) {
     clearScene();
     const ticket = generation.current;
     const next = { story, program: workspace.current.save() };
+    lastRun.current = encode(next);
     const result = runShow(next.program);
     setDraft(next); setShow(result); setPlaying(true);
     onProgress({ code: encode(next), attempts: ++attempts.current });
@@ -122,7 +129,7 @@ export function ShowpiecePlayer(props: PlayerProps) {
   const guidance = hint ? (canTry ? w[prompt] : mission.copy[locale].coach) :
     busy ? w.saving : status === 'failed' ? w.failed : playing ? w.playing :
     !story ? w.choose : miss ?? (notice ? w[notice] : passed ? (saved ? w.done : w.present) : show ? w.test : w.ready);
-  const picture = <MarsBoard mission={mission} run={show?.run ?? null} locale={locale}/>;
+  const picture = <MarsBoard cameraView={cameraView} mission={mission} run={show?.run ?? null} locale={locale}/>;
   const Symbol = active ? symbols[active] : null;
   return <div className="mars-player mars-showpiece" data-lesson="mars-m1l5" data-mission="showpiece"
     data-celebrate={saved && passed || undefined}>
@@ -140,11 +147,12 @@ export function ShowpiecePlayer(props: PlayerProps) {
     </div>
     <div className="show-body">
       <section className="show-exhibit" aria-label={t.stage}>
-        <div className="mars-stage" data-fallback={fallback ?? undefined}>
+        <div className="mars-stage" data-camera-view={cameraView} data-fallback={fallback ?? undefined}>
           {fallback ? picture : <Suspense fallback={picture}>
-            <Stage key={sceneKey} mission={mission} locale={locale} api={stage} run={show?.run ?? null} lap={null}
+            <Stage cameraView={cameraView} key={sceneKey} mission={mission} locale={locale} api={stage} run={show?.run ?? null} lap={null}
               onLost={reason => { setFallback(reason); setPlaying(false); }}/>
           </Suspense>}
+          {cameraButton}
           <div className="show-sign" role="status" data-effect={active}>
             {saved && passed && <Trophy aria-hidden/>}
             {Symbol ? <Symbol aria-hidden/> : <img src={cadet} alt=""/>}

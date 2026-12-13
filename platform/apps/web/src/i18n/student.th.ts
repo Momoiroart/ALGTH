@@ -219,10 +219,10 @@ export const studentTh: StudentCopy = {
   } as Record<string, string>,
   questCourseCards: 'สลับคอร์ส', questCourseHere: 'อยู่ที่นี่', questCourseLessons: (done: number, total: number) => `${done} / ${total} บท`,
   introScroll: [
-    'ทุกภารกิจคือม้วนกระดาษ เลือกภารกิจจากรายการเพื่อคลี่ม้วนออก',
-    'ในม้วนบอกเป้าหมาย รางวัล และปุ่มเริ่มภารกิจ',
+    'เลือกโมดูลเพื่อดูเรื่องที่จะได้เรียนและจำนวนบทที่ผ่านแล้ว',
+    'เปิดแผนที่บทเรียน แล้วเลือกหมุดที่อยากไป',
   ],
-  introScrollTry: 'แตะภารกิจในรายการนี้เพื่อเปิดม้วน',
+  introScrollTry: 'แตะโมดูลในรายการเพื่อดูรายละเอียด',
   introTalk: (name: string) => [`${name}รู้จักดินแดนนี้ดี แตะ${name}ในภาพเพื่อฟังว่าที่นี่มีอะไรรออยู่`],
   introTalkTry: (name: string) => `แตะ${name}ในภาพ`,
   introCourses: [

@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
-// S1 Quest List Picker (Owner #8674/#8735; mock evidence/ck-student-quest-picker-20261203 + #7242 pictures 2/7; Director
-// 02:16): inside a course, the learner chooses a module (cards), reads its banner story, picks a quest from the numbered
-// list and starts it from the quest card. Presentation only: lessons, access and progress come from the course map.
+// Drop 2.1 · choose a module here, choose a lesson only on its map.
 import { act, createElement as h } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, useLocation } from 'react-router';
@@ -83,60 +81,44 @@ describe.each(['en', 'th'] as const)('Quest List Picker (%s)', locale => {
 
   it('lists the modules as cards with their number, title and progress, the current one chosen', () => {
     const t = show(locale);
-    const cards = all('.quest-module');
+    const cards = all('.quest-list-item');
     // Coding Knight modules carry their world titles (knightWorldTitle), never the raw module record name.
-    expect(cards.map(card => card.querySelector('.quest-module-title')?.textContent)).toEqual([t.knightWorldTitles.knight, t.knightWorldTitles.knightFrost]);
+    expect(cards.map(card => card.querySelector('.quest-list-title')?.lastChild?.textContent)).toEqual([t.knightWorldTitles.knight, t.knightWorldTitles.knightFrost]);
     expect(cards[0]!.getAttribute('aria-pressed')).toBe('true');
     expect(cards[0]!.textContent).toContain(t.questModuleNumber(1));
     expect(cards[0]!.textContent).toContain(t.questLessonsDone(1, 3));
     expect(cards[1]!.textContent).toContain(t.questLocked);
   });
 
-  it('lists the chosen module\'s quests in order with ready / locked / done in words', () => {
+
+  it('selects a module with one map action and no duplicate or direct lesson link', () => {
     const t = show(locale);
-    const rows = all('.quest-list-item');
-    expect(rows.map(row => row.querySelector('.quest-list-title')?.textContent)).toEqual(['a', 'b', 'c'].map(id => locale === 'th' ? `ภารกิจ ${id}` : `Quest ${id}`));
-    expect(rows.map(row => row.querySelector('.quest-list-state')?.textContent)).toEqual([t.questStateDone, t.questStateCurrent, t.questStateLocked]);
-    expect(rows[1]!.getAttribute('aria-pressed')).toBe('true');
-    // Impeccable 24/40 (Director 8cbc7d86): only the locked row carries a lock icon, beside its word (not colour alone).
-    expect(rows.map(row => !!row.querySelector('.quest-list-state svg'))).toEqual([false, false, true]);
-    expect(rows[2]!.querySelector('.quest-list-state svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(q('.quest-modules, .quest-banner a, a[href^="/learn/lesson/"]')).toBeNull();
+    expect(all('.quest-list-item')).toHaveLength(2);
+    expect(all('.quest-list-item').every(row => row.getAttribute('aria-controls') === q('.quest-card')?.id)).toBe(true);
+    expect(q('.quest-card h2')?.textContent).toBe(t.knightWorldTitles.knight);
+    expect(q('.quest-start')?.getAttribute('href')).toBe('/learn/courses?course=ck&unit=m1&class=B&view=atlas');
+  });
+
+  it('explains an entirely locked module and cannot launch it', () => {
+    const t = show(locale, 'm2');
+    expect(q('.quest-list-item[aria-pressed=true]')?.textContent).toContain(t.questLocked);
+    expect(q('.quest-locked')?.textContent).toContain(t.questLockedWhy);
+    expect(q('.quest-start')).toBeNull();
   });
 });
 
-describe('Quest List Picker choosing', () => {
-  it('the quest card shows the chosen quest and starts it in this class', () => {
-    const t = show();
-    const card = q('.quest-card')!;
-    expect(card.querySelector('h2')?.textContent).toBe('Quest b');
-    expect(card.querySelector('a.quest-start')?.getAttribute('href')).toBe('/learn/lesson/b?class=B&course=ck&unit=m1');
-    expect(card.querySelector('a.quest-start')?.textContent).toContain(t.continueQuest);
-    expect(card.textContent).toContain(t.questReward);
-  });
-
-  it('a locked quest says why and offers no start link', () => {
-    const t = show();
-    act(() => all('.quest-list-item')[2]!.click());
-    expect(q('.quest-card a.quest-start')).toBeNull();
-    expect(q('.quest-card')?.textContent).toContain(t.notOpen);
-  });
-
-  it('a finished quest offers Review', () => {
-    const t = show();
-    act(() => all('.quest-list-item')[0]!.click());
-    expect(q('.quest-card a.quest-start')?.textContent).toContain(t.actionReview);
-  });
-
+describe('Module choice', () => {
   it('choosing another module switches the banner, the list and the URL, keeping the class', () => {
     show();
-    act(() => all('.quest-module')[1]!.click());
+    act(() => all('.quest-list-item')[1]!.click());
     expect(q('output')?.textContent).toBe('/learn/courses?course=ck&unit=m2&class=B');
   });
 
   it('opens on the module in the URL', () => {
     show('en', 'm2');
-    expect(all('.quest-module')[1]!.getAttribute('aria-pressed')).toBe('true');
-    expect(all('.quest-list-item').map(row => row.querySelector('.quest-list-title')?.textContent)).toEqual(['Quest d', 'Quest e']);
+    expect(all('.quest-list-item')[1]!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('.quest-card h2')?.textContent).toBe(studentEn.knightWorldTitles.knightFrost);
   });
 
   it('the banner tells the module story and walks place → problem → result with Talk', () => {
@@ -148,8 +130,8 @@ describe('Quest List Picker choosing', () => {
     expect(banner.dataset.beat).toBe('place');
     act(() => talk.click());
     expect(banner.dataset.beat).toBe('problem');
-    expect(banner.querySelector('a.quest-map')?.getAttribute('href')).toBe('/learn/courses?course=ck&unit=m1&class=B&view=atlas');
-    expect(banner.querySelector('a.quest-map')?.textContent).toContain(t.questMap);
+    expect(q('a.quest-start')?.getAttribute('href')).toBe('/learn/courses?course=ck&unit=m1&class=B&view=atlas');
+    expect(q('a.quest-start')?.textContent).toContain(t.questMap);
   });
 
   // Quest 09-11 (plan 11): M2's last beat is its own outcome (snow, castle, tower), never M1's lantern line.
@@ -210,21 +192,6 @@ describe('Quest List Picker against the mock (self-score wip-1)', () => {
     expect(q('nav.quest-courses')).toBeNull();
   });
 
-  it('numbers every quest in the list, locked ones too, and says the state in words', () => {
-    show();
-    expect(all('.quest-list-number').map(cell => cell.textContent)).toEqual(['', '2', '3']);
-    expect(all('.quest-list-item')[0]!.querySelector('.quest-list-number svg')).not.toBeNull();
-  });
-
-  it('shows the quest\'s own cut-out prop with what the learner will find, never a boxed picture', () => {
-    const t = show();
-    act(() => all('.quest-list-item')[0]!.click());
-    expect(q('.quest-card-art img')?.getAttribute('src')).toContain('lantern');
-    expect(q('.quest-card-art .quest-prop-label')?.textContent).toBe(t.questFindLabel);
-    expect(q('.quest-card-art .quest-prop-full')?.textContent).toBe(t.questFindLines['ck-l1']);
-  });
-
-  // Q7 ก: a course outside Coding Knight M1-M2 keeps its picture banner (the course's own cut-out island).
   it('a module outside CK M1-M2 keeps the module\'s cut-out island, not a framed illustration', () => {
     const luau = { id: 'lu', slug: 'luau', title: { en: 'Luau', th: 'Luau' } };
     const lm = { id: 'lm', courseId: 'lu', title: { en: 'Luau 1', th: 'Luau 1' }, sortOrder: 1 };
@@ -232,8 +199,7 @@ describe('Quest List Picker against the mock (self-score wip-1)', () => {
     act(() => root.render(h(MemoryRouter, null, h(QuestPicker, { map: { ...map, courses: [luau], modules: [lm], lessons: one, byClass: new Map([['B', one]]) }, course: luau, modules: [lm], lessons: one, classId: 'B', locale: 'en', t: studentEn, calm: true }))));
     expect(q('.quest-banner')?.dataset.wallpaper).toBeUndefined();
     expect(q('.quest-banner-art')?.getAttribute('src')).toContain('island-train');
-    expect(q('.quest-find-detail .quest-prop-full')?.textContent).toBe(q('.quest-banner-line')?.textContent);
-    expect(q('.quest-find-detail .quest-prop-full')?.textContent?.trim()).toBeTruthy();
+    expect(q('.quest-start')?.getAttribute('href')).toBe('/learn/courses?course=lu&unit=lm&class=B&view=3d');
   });
 });
 
@@ -268,33 +234,20 @@ describe('Quest List Picker module banner (CK M1-M2)', () => {
     expect(q('.quest-banner')?.dataset.beat).toBe('result');
   });
 });
-
-// Owner #7242: "the what you will find is suppose to be describe like a quest like Light all lantern to show the way".
-describe('Quest scroll (Owner #11777 Q6 ก)', () => {
-  it.each(['en', 'th'] as const)('the scroll opens with the goal as a quest (%s)', locale => {
-    const t = show(locale);
-    const card = q('.quest-card')!;
-    expect(card.dataset.scroll).toBe('');
-    expect(card.querySelector('.quest-goal')?.textContent).toBe(`${t.questGoal}${t.questGoalLines['ck-l2']}`);
-    act(() => all('.quest-list-item')[0]!.click());
-    expect(q('.quest-goal')?.textContent).toContain(t.questGoalLines['ck-l1']);
-  });
+describe('Module scroll', () => {
   it('every CK M1-M2 quest has a goal line in both languages, as a verb phrase', () => {
     for (const slug of ['ck-l1', 'ck-l2', 'ck-l3', 'ck-l4', 'ck-l5', 'ck-l6', 'ck-l7', 'ck-l8']) {
       expect(studentEn.questGoalLines[slug], slug).toMatch(/^[A-Z][a-z]+ /);
       expect(studentTh.questGoalLines[slug], slug).toBeTruthy();
     }
   });
-  it('choosing a quest unrolls the scroll again (an animation key, no new card)', () => {
+  it('choosing a different module unrolls the scroll again (an animation key, no new card)', () => {
     show();
     const before = q('.quest-card')!.dataset.unroll;
-    act(() => all('.quest-list-item')[0]!.click());
+    act(() => all('.quest-list-item')[1]!.click());
     expect(q('.quest-card')!.dataset.unroll).not.toBe(before);
   });
 });
-
-// PLAN_NOW check 1 / QUEST-PLAN: on a phone the main Start is in the first screen, so the quest card follows the header
-// (DOM order = drawn order, no CSS order); wider screens keep the mock order (modules, banner, list + card).
 describe('Quest List Picker first screen on a phone', () => {
   it.each(['en', 'th'] as const)('keeps frost captions short beside the map in %s', lang => {
     vi.stubGlobal('matchMedia', (media: string) => ({
@@ -304,41 +257,17 @@ describe('Quest List Picker first screen on a phone', () => {
     for (const caption of lang === 'th' ? ['คิตพบกุญแจ', 'ประตูปราสาทเปิดแล้ว'] : ['Kit finds a key.', 'The gate opens!']) {
       act(() => q<HTMLButtonElement>('.quest-motion-hit')!.click());
       expect(q('.quest-banner-line')?.textContent).toBe(caption);
-      expect(q('.quest-map')?.textContent).toContain(t.questMapShort);
+      expect(q('.quest-locked')?.textContent).toContain(t.questLockedWhy);
       expect(q('.quest-motion-still')?.getAttribute('src')).toContain('ck-m2-peek.webp');
     }
   });
-  it('stacked (≤1010 px, tablets too): the quest card comes right after the header', () => {
-    const asked: string[] = [];
-    vi.stubGlobal('matchMedia', (query: string) => { asked.push(query); return { matches: /max-width/.test(query), addEventListener() {}, removeEventListener() {} }; });
+
+  it.each([true, false])('keeps source order on stacked=%s', stacked => {
+    vi.stubGlobal('matchMedia', () => ({ matches: stacked, addEventListener() {}, removeEventListener() {} }));
     show();
-    // Self-score 42065893 (768): the list and card stack at 1010 px, so the card must lead from there, not only on phones.
-    expect(asked).toContain('(max-width: 1010px)');
-    const order = [...host.querySelectorAll('.quest > *')].map(node => node.classList[0]);
-    expect(order).toEqual(['quest-head', 'quest-modules', 'quest-stage', 'quest-list']);
-    expect(all('.quest-stage > *').map(el => el.classList[0])).toEqual(['quest-banner', 'quest-card']);
-    // Lead CP0 320x568: Start sat under the tab bar; stacked, it follows the goal line (DOM order, no CSS order).
-    expect([...host.querySelectorAll('.quest-card-body > *')].slice(0, 4).map(node => node.tagName === 'H2' ? 'h2' : node.classList[0])).toEqual(['quest-card-line', 'h2', 'quest-goal', 'quest-start']);
-  });
-  // QA return 09:59 (5d49c387): at 1366×768 / 1440×900 Start sat 88–197 px below the screen. Wide: the banner and the
-  // quest card share one row under the module cards, so Start is in the first screen; the numbered list follows.
-  // Owner 11 Dec / SCOPE-QUEST-ATLAS §2 (mock Quest-Picker-Desktop): banner on top, the numbered list left of the quest
-  // card, Start right after the goal so heading + a quest row + Start share the first screen at 1366x768.
-  it('wide: modules, then one stage with banner, quest card and quest list; Start follows the goal', () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
-    const t = show();
-    expect([...host.querySelectorAll('.quest > *')].map(node => node.classList[0])).toEqual(['quest-head', 'quest-modules', 'quest-stage']);
-    // DOM (and Tab) order follows what is drawn (Impeccable 24/40): banner, the list on the left, then the card with
-    // Start on the right. Each row says which card it opens.
-    expect([...host.querySelectorAll('.quest-stage > *')].map(node => node.classList[0])).toEqual(['quest-banner', 'quest-list', 'quest-card']);
-    expect(all('.quest-list-item').every(row => row.getAttribute('aria-controls') === q('.quest-card')?.id)).toBe(true);
-    expect([...host.querySelectorAll('.quest-card-body > *')].slice(0, 4).map(node => node.tagName === 'H2' ? 'h2' : node.classList[0])).toEqual(['quest-card-line', 'h2', 'quest-goal', 'quest-start']);
-    expect(host.querySelectorAll('.quest-start')).toHaveLength(1);
-    expect(q('.quest-map')?.textContent).toBe(t.questMap);
-    expect(q('.quest-banner-cue')).toBeNull();
-    expect(q('.quest-talk')).toBeNull();
-    act(() => q<HTMLButtonElement>('.quest-banner-hit')!.click());
-    expect(q('.quest-banner-cue')).toBeNull();
+    expect(all('.quest > *').map(node => node.classList[0])).toEqual(['quest-head', 'quest-stage']);
+    expect(all('.quest-stage > *').map(node => node.classList[0])).toEqual(['quest-banner', 'quest-list', 'quest-card']);
+    expect(all('.quest-start')).toHaveLength(1);
   });
   it('wide CSS: list left of the card under a full-width banner, only from 1011 px', async () => {
     const { readFileSync } = await import('node:fs');
@@ -363,26 +292,12 @@ describe('Quest List Picker first screen on a phone', () => {
     expect(css.slice(css.indexOf('.quest-bar {'), css.indexOf('}', css.indexOf('.quest-bar {')))).not.toMatch(/box-shadow/);
     expect(css).toMatch(/\.quest-list-state \{[^}]*color: color-mix\(in oklab, var\(--color-muted\) 75%, var\(--color-ink\)\);/);
   });
-  it('a locked quest on wide still says why in the card and keeps the list beside it', () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
-    const t = show();
-    act(() => all('.quest-list-item')[2]!.click());
-    expect(q('.quest-locked')?.textContent).toBe(t.notOpen);
-    expect(q('.quest-locked svg')?.getAttribute('aria-hidden')).toBe('true');
-    expect(q('.quest-start')).toBeNull();
-    expect([...host.querySelectorAll('.quest-stage > *')].map(node => node.classList[0])).toEqual(['quest-banner', 'quest-list', 'quest-card']);
-  });
-  it('phone: module status on its own line so the title keeps the width (QA 09:59, 320)', async () => {
-    const { readFileSync } = await import('node:fs');
-    const { join } = await import('node:path');
-    expect(readFileSync(join(__dirname, 'quest-picker.css'), 'utf8')).toMatch(/@media \(max-width: 720px\) \{[^@]*\.quest-module-count \{ grid-column: 2;/);
-  });
   it.each(['th', 'en'] as const)('one phone banner with a working Talk button, no floating cue or island link (%s)', locale => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') && !query.includes('max-height'), addEventListener() {}, removeEventListener() {} }));
     const t = show(locale);
     expect(all('.quest-banner')).toHaveLength(1);
     expect(q('.quest-peek, .quest-explore, .quest-banner-cue')).toBeNull();
-    expect(q('.quest-map')?.textContent).toBe(t.questMapShort);
+    expect(q('.quest-start')?.textContent).toBe(t.questMap);
     const hit = q<HTMLButtonElement>('.quest-banner-hit')!;
     expect(hit.getAttribute('aria-label')).toBe(t.harborTalk(locale === 'th' ? 'คิต' : 'Kit'));
     for (const line of [t.questWorlds['ck-m1'].trail, t.questWorlds['ck-m1'].cave]) {
@@ -400,7 +315,7 @@ describe('Quest List Picker first screen on a phone', () => {
     expect(all('.quest-course-card strong').map(el => el.textContent).slice(1))
       .toEqual([locale === 'th' ? 'HKICO เส้นทางสอบหลวง' : "HKICO Scholar's Road", 'HKICO Scratch']);
     expect(q('[data-course="hkico-python"]')?.getAttribute('href')).toBe('/learn/courses?course=exam&class=B');
-    expect(q('.quest-map')?.getAttribute('href')).toBe('/learn/courses?course=ck&unit=m2&class=B&view=atlas');
+    expect(q('.quest-start')).toBeNull();
     expect(q('.quest-banner-cue, .quest-explore')).toBeNull();
   });
   it('never re-orders with CSS order', async () => {
@@ -408,29 +323,4 @@ describe('Quest List Picker first screen on a phone', () => {
     const { join } = await import('node:path');
     expect(readFileSync(join(__dirname, 'quest-picker.css'), 'utf8')).not.toMatch(/\border\s*:/);
   });
-});
-
-// Engineer pack S1-QUEST-L5-L8-ALPHA-PACK (10:13): ck-l5–l8 quests show their own cut-out prop and caption.
-it.each([['ck-l5', 'guardian', 'quest-prop-guardian'], ['ck-l6', 'iceBlock', 'quest-prop-ice-block'], ['ck-l7', 'goldKey', 'quest-prop-gold-key'], ['ck-l8', 'babyDragon', 'quest-prop-baby-dragon']] as const)
-('%s shows its cut-out prop and what the learner will find', (slug, key, file) => {
-  const one = [lesson('p', slug, 'm1', 1, 'ready')];
-  act(() => root.render(h(MemoryRouter, null,
-    h(QuestPicker, { map: { ...map, lessons: one, byClass: new Map([['B', one]]) }, course: knight, modules: [m1], lessons: one, classId: 'B', locale: 'th', t: studentTh, calm: true }))));
-  expect(q('.quest-card-art img')?.getAttribute('src')).toContain(file);
-  expect(q('.quest-card-art .quest-prop-label')?.textContent).toBe(studentTh.questFindLabel);
-  expect(q('.quest-card-art .quest-prop-full')?.textContent).toBe(studentTh.questFindLines[slug]);
-  expect(q('.quest-card-art .quest-prop-full')?.textContent).not.toBe(studentTh.questProps[key]);
-});
-
-// QA 10:56: "What you will try" names each quest's own goal and rule, in both languages.
-// Director 11:36 / Engineer 11:38 add ck-l6–l8 (frost, castle, tower rules).
-it.each([['ck-l2', 'en'], ['ck-l3', 'en'], ['ck-l4', 'en'], ['ck-l5', 'en'], ['ck-l6', 'en'], ['ck-l7', 'en'], ['ck-l8', 'en'], ['ck-l2', 'th'], ['ck-l3', 'th'], ['ck-l4', 'th'], ['ck-l5', 'th'], ['ck-l6', 'th'], ['ck-l7', 'th'], ['ck-l8', 'th']] as const)
-('%s (%s): the try line is the quest\'s own goal', (slug, locale) => {
-  const t = locale === 'th' ? studentTh : studentEn;
-  const one = [lesson('p', slug, 'm1', 1, 'ready')];
-  act(() => root.render(h(MemoryRouter, null,
-    h(QuestPicker, { map: { ...map, lessons: one, byClass: new Map([['B', one]]) }, course: knight, modules: [m1], lessons: one, classId: 'B', locale, t, calm: true }))));
-  const tryLine = q('.quest-card h3 + p')?.textContent;
-  expect(tryLine).toBe(t.questTryLines[slug]);
-  expect(tryLine).not.toBe(t.questWorlds['ck-m1'].place);
 });

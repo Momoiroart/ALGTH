@@ -183,8 +183,7 @@ it.each(['Enter', ' '])('keeps native button activation and visible focus for %j
   expect(state()).toBe('idle');
 });
 
-it.each([['.quest-start', '/learn/lesson/first?class=B&course=ck&unit=camp'],
-  ['.quest-map', '/learn/courses?course=ck&unit=camp&class=B&view=atlas']])('keeps %s independent', (selector, target) => {
+it.each([['.quest-start', '/learn/courses?course=ck&unit=camp&class=B&view=atlas']])('keeps %s independent', (selector, target) => {
   show();
   expect(host.querySelectorAll('.quest-banner-hit')).toHaveLength(1);
   expect(hit().contains(q(selector))).toBe(false);

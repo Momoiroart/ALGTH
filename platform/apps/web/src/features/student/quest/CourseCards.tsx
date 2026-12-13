@@ -2,7 +2,7 @@
 // as a row of picture cards. A card wears its course's Lobby banner still (Lite picture of the same scene) when the
 // Lobby has one (Coding Knight, Mars, HKICO); other courses wear their course cover. Phones: one row that scrolls
 // sideways and snaps. The class rides along. Links, so Back/Forward, a new tab and a direct link all work.
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { Check, Compass } from 'lucide-react';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { LearnerLink as Link } from '../LearnerLink';
@@ -18,23 +18,36 @@ export function courseCardArt(slug: string) {
   return (key && lobbyStills[`../harbor/assets/course-${key}-wide.webp`]) || courseCoverArt(slug);
 }
 
+/** Keep the selected choice in view on entry, language change and rotation.
+ *  Move only this rail. Scrolling the document would hide the page header. */
+export function useChoiceRail<T extends HTMLElement>(choice: string | undefined, count: number, lang: string) {
+  const rail = useRef<T>(null);
+  useLayoutEffect(() => {
+    const list = rail.current;
+    if (!list) return;
+    const reveal = () => {
+      const active = list.querySelector<HTMLElement>('[aria-current="page"], [aria-pressed="true"]');
+      if (!active || list.scrollWidth <= list.clientWidth) return;
+      const box = active.getBoundingClientRect(), bounds = list.getBoundingClientRect();
+      // Align to the snap point. A small right-edge correction can snap back to the previous card.
+      if (box.right > bounds.right || box.left < bounds.left) list.scrollLeft += box.left - bounds.left - 4;
+    };
+    reveal();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [choice, count, lang]);
+  return rail;
+}
+
 type Course = CourseMap['courses'][number];
 export function CourseCards({ courses, current, unit, lessons, classId, lang, t, id, onPick }: {
   courses: Course[]; current: string; unit: string; lessons: MapLesson[]; classId: string; lang: 'th' | 'en'; t: StudentCopy; id: string;
   /** A course card was used (ends its first-time tutorial). */
   onPick?: () => void;
 }) {
-  const rail = useRef<HTMLUListElement>(null);
-  useEffect(() => {
-    const list = rail.current;
-    const active = list?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (list && active && list.scrollWidth > list.clientWidth) {
-      // Move only this rail. Scrolling the whole page would hide the header on a phone.
-      const box = active.getBoundingClientRect(), bounds = list.getBoundingClientRect();
-      if (box.right > bounds.right) list.scrollLeft += box.right - bounds.right + 2;
-      else if (box.left < bounds.left) list.scrollLeft -= bounds.left - box.left + 2;
-    }
-  }, [current, courses.length]);
+  const rail = useChoiceRail<HTMLUListElement>(current, courses.length, lang);
   if (courses.length < 2) return null;
   return <nav className="quest-courses" aria-labelledby={`${id}-title`} data-count={courses.length}>
     <h2 id={`${id}-title`} className="quest-section-title">{t.questCourseCards}</h2>
