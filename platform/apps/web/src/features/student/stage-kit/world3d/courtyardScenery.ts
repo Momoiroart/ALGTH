@@ -39,7 +39,6 @@ export const COURT_LAYOUT = {
   ] as const,
   fgCurbZ: 3.12,
   fgPiersX: [-8.8, -5.8, -3.0, 3.0, 5.8, 8.8] as const,
-  compassXZ: [0.53, -3.78] as const,
   parapetsX: [-10.8, 11.8] as const,
   parapetZ: -5.18,
 } as const;
@@ -410,31 +409,11 @@ export function buildCourtyard({ scene, ground, optional, full }: CourtyardOptio
   rearGeo.addEventListener('dispose', () => rearPavers.dispose());
   paving.add(forePavers, rearPavers);
 
-  // Carved sandstone & inlaid emerald-ivory walk-lane borders kept strictly outside Z ±0.90.
   const borderRoot = group(scene, 0, SOIL, 0, 'Courtyard border');
   const diamondGeo = new RoundedBoxGeometry(.185, .012, .185, 1, .003);
   const diamondTurn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 4);
   const diamondPos = new THREE.Vector3();
   const unitScale = new THREE.Vector3(1, 1, 1);
-  const borderRailMat = stoneMat(0x8c6e4c, .02, 24, 1, true);
-  const borderAccentMat = stoneMat(0xc49c64, .018, 24, 1, true);
-  for (const dir of [-1, 1] as const) {
-    const side = group(borderRoot, 0, 0, 0, dir < 0 ? 'court-border-north' : 'court-border-south');
-    for (const [d, railMat, w] of [[1.23, borderRailMat, .060], [1.54, borderAccentMat, .048]] as const) {
-      box(side, railMat, 1.1, .009, d * dir, 32, .010, w, .002).castShadow = false;
-    }
-    const diamonds = new THREE.InstancedMesh(diamondGeo, inlayMat, 51);
-    diamonds.receiveShadow = true;
-    for (let i = -24, k = 0; i <= 26; i++, k++) {
-      diamondPos.set(.56 * i, .011, 1.389 * dir);
-      diamonds.setMatrixAt(k, matrix.compose(diamondPos, diamondTurn, unitScale));
-      diamonds.setColorAt(k, color.setHex(i % 2 ? PALETTE.edge : PALETTE.teal));
-    }
-    diamonds.instanceMatrix.needsUpdate = true;
-    if (diamonds.instanceColor) diamonds.instanceColor.needsUpdate = true;
-    diamondGeo.addEventListener('dispose', () => diamonds.dispose());
-    side.add(diamonds);
-  }
 
   // Authored low South Courtyard Terrace Curb replacing flat grey trim & scatter.
   const fgCurb = group(borderRoot, 0, 0, 0, 'court-fg-curb');
@@ -463,28 +442,6 @@ export function buildCourtyard({ scene, ground, optional, full }: CourtyardOptio
   if (bayTrimDiamonds.instanceColor) bayTrimDiamonds.instanceColor.needsUpdate = true;
   diamondGeo.addEventListener('dispose', () => bayTrimDiamonds.dispose());
   fgCurb.add(bayTrimDiamonds);
-
-  // Carved stone & antique-brass compass rose medallion anchored in central courtyard apron.
-  const compass = group(scene, COURT_LAYOUT.compassXZ[0], SOIL, COURT_LAYOUT.compassXZ[1], 'Courtyard compass');
-  const compassBase = cyl(compass, stoneMat(0xd2b68a, .020, 2, 2, true), 0, .016, 0, 1.38, 1.42, .032, 48);
-  compassBase.castShadow = false;
-  const grooveRing = add(compass, new THREE.RingGeometry(1.13, 1.29, 48), stoneMat(0x6b533b, .016, 2, 2, true), 0, .033, 0);
-  grooveRing.rotation.x = -Math.PI / 2;
-  grooveRing.castShadow = false;
-  for (const [r, tube] of [[1.12, .021], [.68, .018]] as const) {
-    const brassRing = add(compass, new THREE.TorusGeometry(r, tube, 8, 48), brassMat, 0, .031, 0);
-    brassRing.rotation.x = Math.PI / 2;
-    brassRing.castShadow = false;
-  }
-  for (let j = 0; j < 8; j++) {
-    const petal = group(compass, 0, .033, 0);
-    petal.rotation.y = j * Math.PI / 4;
-    const tip = shape(petal, j % 2 ? PALETTE.edge : PALETTE.teal, [[-.084, .21], [0, .97], [.084, .21]], .009, 0, .002);
-    tip.rotation.x = -Math.PI / 2;
-    tip.castShadow = false;
-  }
-  const boss = cyl(compass, brassMat, 0, .041, 0, .11, .19, .034, 24);
-  boss.castShadow = false;
 
   // Continuous rear battlement walls (M1 Core 08 socket + fallback, minY=0, buried .04).
   COURT_LAYOUT.wallsX.forEach((x, index) => {

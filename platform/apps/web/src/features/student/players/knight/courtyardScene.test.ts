@@ -132,7 +132,7 @@ it('builds L4-v2 courtyard layout, keeps Z ±0.90 walk lane clear, and grounds e
     });
     scene.updateMatrixWorld(true);
     for (const name of [
-      'Courtyard paving', 'Courtyard moss', 'Courtyard border', 'court-border-north', 'court-border-south', 'court-fg-curb', 'Courtyard compass',
+      'Courtyard paving', 'Courtyard moss', 'Courtyard border', 'court-fg-curb',
       'court-wall-0', 'court-wall-1', 'court-wall-2', 'court-wall-3', 'court-wall-4', 'court-wall-5', 'court-wall-6',
       'court-parapet-left', 'court-parapet-right',
       'court-tower-0', 'court-tower-1', 'court-banner-0', 'court-banner-1',
@@ -145,9 +145,17 @@ it('builds L4-v2 courtyard layout, keeps Z ±0.90 walk lane clear, and grounds e
     ]) {
       expect(scene.getObjectByName(name), name).toBeDefined();
     }
-    for (const removed of ['court-fg-trim', 'court-barrel-3', 'court-barrel-fg-0', 'court-planter-7']) {
+    for (const removed of [
+      'court-fg-trim', 'court-barrel-3', 'court-barrel-fg-0', 'court-planter-7',
+      // Cut by Owner 13 Dec: compass emblem and cream/emerald diamond rails did not blend.
+      'Courtyard compass', 'court-border-north', 'court-border-south',
+    ]) {
       expect(scene.getObjectByName(removed), `${removed} removed`).toBeUndefined();
     }
+    const border = scene.getObjectByName('Courtyard border')!;
+    expect(border.children.map(c => c.name)).toEqual(['court-fg-curb']);
+    const threshold = border.children[0].children.find(node => (node as InstancedMesh).isInstancedMesh);
+    expect((threshold as InstancedMesh)?.count, 'south terrace inlays preserved').toBe(9);
     const paving = scene.getObjectByName('Courtyard paving')!;
     const foreMesh = paving.children[0] as InstancedMesh;
     const paverMat = foreMesh.material as MeshStandardMaterial;
@@ -167,7 +175,7 @@ it('builds L4-v2 courtyard layout, keeps Z ±0.90 walk lane clear, and grounds e
     });
 
     const reserveClear = [
-      'court-border-north', 'court-border-south', 'court-fg-curb', 'Courtyard compass',
+      'court-fg-curb',
       'court-wall-0', 'court-wall-1', 'court-wall-2', 'court-wall-3', 'court-wall-4', 'court-wall-5', 'court-wall-6',
       'court-parapet-left', 'court-parapet-right',
       'court-tower-0', 'court-tower-1', 'court-banner-0', 'court-banner-1',
@@ -228,8 +236,6 @@ it('keeps Stage 1 right brazier clear of the goal flag in 17.3 deg Story view an
     const px = Math.hypot((pf.x - pb.x) * 1440 / 2, (pf.y - pb.y) * 844 / 2);
     expect(px).toBeGreaterThanOrEqual(85);
     const [bx, bz] = COURT_LAYOUT.braziersXZ[1];
-    const [cx, cz] = COURT_LAYOUT.compassXZ;
-    expect(Math.hypot(bx - cx, bz - cz) - 1.28 - 0.375).toBeGreaterThan(0.35);
     expect(Math.hypot(bx - COURT_LAYOUT.dummy.x, bz - COURT_LAYOUT.dummy.z) - 0.525 - 0.375).toBeGreaterThan(0.9);
   } finally { controller.abort(); }
 });
